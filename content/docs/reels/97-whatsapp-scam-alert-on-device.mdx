@@ -1,0 +1,54 @@
+---
+title: "#97 · WhatsApp will now pause chats on scam messages (8 Dec 2026)"
+description: WhatsApp and SEBI launched Scam Alert, which pauses chats from unknown numbers that look like scams. How it can check messages it can't read, and the on-device ML answer interviewers want.
+reel: 97
+related:
+  - /sd/security/encryption
+  - /sd/case-studies/whatsapp
+  - /sd/ai/inference/quantization-serving
+instagram: https://www.instagram.com/reel/Dg2F_STCuFX/
+---
+
+> **Ek line yaad rakho:** Data mat bhejo, model ko data tak le jao.
+
+## What happened
+- **On 8 December 2026, in Mumbai, WhatsApp and SEBI launched "Scam Alert"**, an optional feature (ThePrint, Business Today and AFP, all 8 Dec 2026). SEBI chair Tuhin Kanta Pandey was at the launch.
+- **What it does:** when a message from an unknown number matches scam patterns, the chat is paused. The warning shows where the sender is messaging from and any groups you share. You can block and report, or mark the sender as trusted.
+- **Where it runs:** WhatsApp says the check runs entirely on the user's device, and chats stay end-to-end encrypted (ThePrint).
+- **Turning it on:** Settings > Account > Scam Alert. It cannot verify whether an offer is real; it only warns (Victoria Grand, quoted by Business Today).
+- **Why India:** India is WhatsApp's largest market, with 500M+ users (AFP).
+
+## The problem
+With end-to-end encryption, WhatsApp's servers can't read your messages. So the obvious design, "send every message to the server and check it there", would break the encryption promise.
+
+## How it works
+
+```mermaid
+flowchart LR
+    M["Message from unknown number"] --> D["Decrypted on your phone"]
+    D --> ML["Small model on the phone checks for scam patterns"]
+    ML -->|"looks like a scam"| W["Chat paused + warning: sender location, common groups"]
+    ML -->|"looks fine"| C["Chat shown normally"]
+    D -.->|"message never leaves the phone"| X["WhatsApp servers"]
+```
+
+1. **The message is decrypted on your phone**, as usual.
+2. **A small model on the phone** looks for scam-like patterns.
+3. **If it matches**, the chat pauses and a warning shows the sender's context. Nothing is sent to a server for the check.
+
+## The interview answer
+- **On-device ML (edge inference):** when the data is private or encrypted, move the model to the data instead of the data to the model.
+- The server only ships the model and its updates. Each phone runs inference locally.
+- **Trade-offs:** the model must be small and fast enough for a phone. It also adds signals the phone already has (unknown sender, no shared groups) to the warning.
+
+**Words to say:** on-device ML, edge inference, end-to-end encryption, privacy by design, model distribution.
+
+## Follow-up questions
+
+**How do you improve the model if you can't see the messages?**
+Use signals users give on purpose, like reports and blocks, and ship updated models to phones. Techniques like federated learning train on-device and send back only model updates, not messages (a general approach; WhatsApp hasn't said how it trains this one).
+
+**Why not just block every message from unknown numbers?**
+Too many false positives. Real first messages (a delivery, a new contact) come from unknown numbers too. Pausing with context and letting the user decide keeps control with the user.
+
+*How the model works inside isn't public; the design shown is simplified. Not affiliated with WhatsApp, Meta or SEBI.*

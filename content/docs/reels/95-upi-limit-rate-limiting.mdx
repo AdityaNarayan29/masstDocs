@@ -1,0 +1,51 @@
+---
+title: "#95 · Today's UPI limit is over, come back tomorrow"
+description: Banks stop your UPI payment the moment you cross the daily limit, while crores of people pay every second. How a per-user counter with a time window does it, the rate-limiting answer interviewers want.
+reel: 95
+related:
+  - /sd/building-blocks/rate-limiting
+  - /sd/case-studies/rate-limiter
+  - /sd/lld/case-studies/rate-limiter-lld
+instagram: https://www.instagram.com/reel/Dg1xhHqureb/
+---
+
+> **Ek line yaad rakho:** Hisaab mat jodo, counter chalao.
+
+## The problem
+Banks cap how much you can send over UPI in a day. The amount and the number of payments vary by bank.
+Crores of people pay every second. On each payment, the system must answer one question fast: has this user already hit today's limit?
+
+The naive answer is to add up all of the user's payments for the day, on every payment. That means re-reading the whole history each time. It gets slower as the day goes on, and it is slowest exactly when traffic is highest.
+
+## How it works
+
+```mermaid
+flowchart LR
+    P["New payment"] --> C["Read this user's counter for today"]
+    C -->|"counter + amount within limit"| OK["Add to counter, payment goes through"]
+    C -->|"limit crossed"| X["Payment stopped"]
+    M["Midnight: new window"] -.->|"counter back to zero"| C
+```
+
+1. **One small counter per user.** It only tracks today, not the full history.
+2. **Every payment bumps the counter.** If the new total crosses the limit, the payment stops right there.
+3. **The window rolls over.** At night a new window starts and the counter is back at zero.
+
+## The interview answer
+- **Rate limiting (quota per window):** keep a per-user counter keyed by user and time window. Check and increment it in one step, so the cost of each check stays constant.
+- **Fixed window:** one counter per calendar day. Simple, and it matches a "daily limit" rule.
+- **Sliding window:** counts the last 24 hours instead of the calendar day, so there is no burst at the reset.
+- **Token bucket:** tokens refill at a steady rate and each request spends one. Good for limiting requests per second.
+- Store counters in a fast shared store and make the check-and-increment atomic, so two payments at the same moment can't both slip under the limit.
+
+**Words to say:** rate limiting, per-user counter, fixed window, sliding window, token bucket, atomic increment.
+
+## Follow-up questions
+
+**Two payments arrive at the same millisecond. How do you avoid both passing?**
+Do the check and the increment as one atomic operation, or use a conditional update that only succeeds if the new total is within the limit. Never read, compare and write as three separate steps.
+
+**What if the counter store goes down?**
+Decide the failure mode up front. For money, fail closed (reject or queue) rather than let unlimited payments through. Replicate the counter store so one node failing doesn't stop payments.
+
+*Simplified; daily limits vary by bank. The classic interview answer, not any bank's or NPCI's confirmed design. Not affiliated with NPCI or any bank.*

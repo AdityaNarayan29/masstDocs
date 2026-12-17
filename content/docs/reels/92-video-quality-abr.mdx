@@ -1,0 +1,48 @@
+---
+title: "#92 · The video didn't stop, it just got blurry"
+description: On a slow network, videos drop to a lower quality instead of buffering. How adaptive bitrate streaming switches quality mid-video without a refresh.
+reel: 92
+related:
+  - /sd/case-studies/youtube
+  - /sd/case-studies/netflix
+  - /sd/building-blocks/cdn
+instagram: https://www.instagram.com/reel/Dg-CFbTiw8S/
+---
+
+> **Ek line yaad rakho:** Rukne se behtar hai, thoda dhundhla chalna.
+
+## The problem
+The network slows down mid-video. If the whole video is sent in one quality, the next part doesn't arrive in time. The video stops and buffers.
+
+## How it works
+
+```mermaid
+flowchart LR
+    V["Video"] --> S["Cut into short segments of a few seconds"]
+    S --> Q["Each segment in many qualities: 360p, 720p, 1080p"]
+    P["Player measures network speed"] -->|"slow: pick a lower quality"| Q
+    P -->|"fast again: back to HD"| Q
+```
+
+1. **Cut the video into short segments,** a few seconds each.
+2. **Encode every segment at several qualities,** for example 360p, 720p and 1080p.
+3. **The player measures the network** before each segment.
+4. **It picks the next segment's quality.** Slow network: a smaller one. Network recovers: back to HD. The switch happens at a segment boundary, so playback never stops.
+
+## The interview answer
+- **Adaptive bitrate streaming (ABR):** the server offers the same video at several bitrates, cut into segments. A manifest lists them all.
+- **The client decides,** segment by segment, using measured bandwidth and how much video is already buffered.
+- **Standards:** HLS and MPEG-DASH both work this way.
+- **The trade-off:** lower quality for a moment beats a frozen screen.
+
+**Words to say:** adaptive bitrate streaming, HLS, MPEG-DASH, segments, manifest, bitrate ladder.
+
+## Follow-up questions
+
+**Why does the player decide and not the server?**
+The player sees its own network and buffer directly. It also keeps the server simple: segments are plain files that a CDN can cache.
+
+**Why not switch quality every second?**
+Too much switching looks bad and wastes data. Players smooth their speed estimate and keep a buffer, so they only switch when the change is real.
+
+*Simplified; classic interview answer, not any app's confirmed settings.*

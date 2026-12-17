@@ -1,0 +1,48 @@
+---
+title: "#94 · Two people typed on the same line at once"
+description: Two people edit the same line together and the document still comes out right. How operational transformation merges edits so every copy ends up the same.
+reel: 94
+related:
+  - /sd/case-studies/google-docs
+  - /sd/fundamentals/eventual-consistency
+  - /sd/communication/websockets
+instagram: https://www.instagram.com/reel/DhAVJQHicWy/
+---
+
+> **Ek line yaad rakho:** Document mat bhejo, badlav bhejo.
+
+## The problem
+Two people edit the same line at the same time. The simple fix is "keep whoever saved last". But then the other person's work is gone.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U1["User 1: insert A at position 5"] --> S["Server orders the changes"]
+    U2["User 2: inserted text earlier in the line"] --> S
+    S -->|"shift User 1's position forward"| T["Transformed change"]
+    T --> C["Every copy ends up the same"]
+```
+
+1. **Send changes, not documents.** Each edit is small, like "insert A at position 5" or "delete 3 characters".
+2. **The server puts changes in order.**
+3. **It transforms conflicting changes.** If someone inserted text earlier in the line first, your change's position moves forward by that much.
+4. **Everyone applies the same changes,** so every copy ends up the same.
+
+## The interview answer
+- **The naive answer fails:** last write wins throws away the other person's work.
+- **Operational transformation (OT):** send operations, not the whole file. A central server orders them and adjusts each one against changes that came before it.
+- **CRDTs** are the other classic answer: give every character a unique ID, so edits merge in any order without a central server.
+- **The goal:** convergence. All copies reach the same state, and no one's edit is lost.
+
+**Words to say:** operational transformation, CRDT, operations not snapshots, convergence, last write wins.
+
+## Follow-up questions
+
+**OT or CRDT, which would you pick?**
+OT fits well when you have a central server that orders every change. CRDTs fit offline or peer-to-peer editing, but carry more metadata per character.
+
+**How do the changes reach other people live?**
+Over a long-lived connection like WebSockets. Each client shows its own edit at once, sends it to the server, and applies others' transformed changes as they arrive.
+
+*Simplified; classic interview answer, not any app's confirmed design.*

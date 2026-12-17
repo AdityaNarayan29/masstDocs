@@ -1,0 +1,53 @@
+---
+title: "#87 · Why did a bank switch off its own app? (5–6 Dec 2026)"
+description: Standard Chartered paused online and mobile banking in several markets, including India, as a precaution. Why a kill switch plus a slow, phased restore is the answer interviewers want.
+reel: 87
+related:
+  - /sd/design-patterns/circuit-breaker
+  - /sd/building-blocks/rate-limiting
+  - /sd/fundamentals/availability
+instagram: https://www.instagram.com/reel/Dg-WpfNBXtb/
+---
+
+> **Ek line yaad rakho:** Shak ho toh band karo, phir dheere kholo.
+
+## What happened
+- **On 5–6 Dec 2026, Standard Chartered paused internet and mobile banking** in several markets, including India. The bank said it saw "unusual but limited activity" and took "precautionary measures" to add security measures.
+- **Branches and contact centres stayed open.**
+- **Services came back in phases,** with the mobile app first. By 8 Dec, services were "widely restored".
+- **No attack or data breach has been confirmed** by the bank or a regulator. Some reports describe suspected or attempted cyberattacks. Reports also differ on how many markets were affected.
+- Sources: Standard Chartered statements as reported by Reuters (via BusinessDay, SRN), Business Standard, The Hans India and Capital Times (6–7 Dec 2026), and Bloomberg via finews (7 Dec) and Free Malaysia Today (8 Dec).
+
+## Pause, then reopen slowly
+
+```mermaid
+flowchart LR
+    A["Unusual activity spotted"] --> B["Kill switch: online and mobile banking off"]
+    B --> C["Branches and call centre stay open"]
+    B --> D["Add security checks"]
+    D --> E["Reopen mobile app first"]
+    E --> F["Then one market at a time"]
+```
+
+1. **Flip the switch fast.** One control closes the risky door: the online channels.
+2. **Keep the safe paths open.** Branches and the call centre still serve customers.
+3. **Fix while closed.** Add the security checks before anyone comes back in.
+4. **Reopen in phases.** First the mobile app, then one market at a time, so everyone doesn't log in at once.
+
+## The interview answer
+- **The naive answer fails:** "keep the app running and fix it in the background." If the threat is real, every minute puts new customers' money at risk.
+- **Kill switch:** a pre-built control (often a feature flag) that turns off one risky path instantly, without a deploy. When security is in doubt, **fail closed**.
+- **Blast radius:** switch off only what is risky. Keep other channels alive.
+- **Phased rollout:** bring traffic back in steps. A full reopen at once would bring a login spike, the same thundering herd problem as a launch.
+
+**Words to say:** kill switch, fail closed, feature flag, phased rollout, blast radius.
+
+## Follow-up questions
+
+**Why not just block the suspicious users?**
+You may not know yet who they are or how far it goes. Pausing the channel buys time to investigate. Once you understand it, targeted blocks and rate limits can replace the full switch.
+
+**How do you avoid a login storm on reopen?**
+Reopen by channel and by market, rate limit logins, and let sessions stay valid where it is safe. Clients should retry with backoff and jitter, not all at the same second.
+
+*Simplified; classic interview answer, the bank hasn't described its internal systems. Not affiliated with Standard Chartered.*

@@ -1,0 +1,50 @@
+---
+title: "#80 · Reel on your phone, video on your TV: who sends the video? (27 Nov 2026)"
+description: Meta announced Instagram for TV for India, with casting from the phone. Why the phone should only be the remote, and the control plane vs data plane answer interviewers want.
+reel: 80
+related:
+  - /sd/case-studies/instagram
+  - /sd/case-studies/youtube
+  - /sd/building-blocks/cdn
+  - /sd/communication/websockets
+instagram: https://www.instagram.com/reel/DhCjH3Pi3Iw/
+---
+
+> **Ek line yaad rakho:** Phone hukm bhejta hai, video TV khud laata hai.
+
+## What happened
+- **On 27 Nov 2026, at House of Instagram in Mumbai**, Meta announced Instagram for TV for India (as reported by Business Standard, afaqs, Indian Television and PPC Land).
+- **Devices:** Apple TV, Amazon Fire TV and Google TV. Availability may vary by device.
+- **Casting:** you pick a Reel on your phone and it plays on the TV. The phone and the TV must be on the same Wi-Fi.
+- **Timing:** rollout "in the coming days", with no fixed date. No user numbers were shared.
+
+## How casting should work
+
+```mermaid
+flowchart LR
+    P["Phone: the remote"] -->|"which Reel + which second"| T["TV app"]
+    T -->|"fetch video directly"| S["Server / CDN"]
+    S -->|"video stream"| T
+    P -.->|"no video bytes"| T
+```
+
+1. **The phone sends a small command.** Only "play this Reel, from this second" goes over the local Wi-Fi.
+2. **The TV does the heavy work.** It downloads the video straight from the server, not through the phone.
+3. **The phone can leave.** A call, a locked screen or a dead battery doesn't stop playback, because the video never depended on the phone.
+
+## The interview answer
+- **The naive design:** the phone downloads the video and pushes it to the TV. Now the phone gets hot, the battery drains, and a phone call stops the video.
+- **Control plane vs data plane:** split the small "what to do" messages from the heavy data. The control plane is phone to TV: play, pause, seek, next. The data plane is server to TV: the video itself.
+- **Why it wins:** each path is sized for its job. The command path stays tiny and fast. The video path uses the TV's own connection to a nearby server.
+
+**Words to say:** control plane, data plane, casting, decoupling, CDN.
+
+## Follow-up questions
+
+**How does the phone find the TV?**
+Both are on the same Wi-Fi, so the phone can discover the TV on the local network and open a session with it. That is why the same-Wi-Fi rule exists.
+
+**What if the phone and TV show different positions in the Reel?**
+Treat the TV as the source of truth for playback. It reports its state (playing, paused, current second) back to the phone, and the phone's UI follows it.
+
+*Simplified. Instagram's casting internals aren't public; this is the classic interview answer. Not affiliated with Instagram or Meta.*

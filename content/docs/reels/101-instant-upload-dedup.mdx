@@ -1,0 +1,49 @@
+---
+title: "#101 · A 2 GB video uploaded in one second?"
+description: You re-upload a video a friend sent, and it finishes instantly. Why the file never actually travelled again, and the content-hash deduplication answer interviewers want.
+reel: 101
+related:
+  - /sd/case-studies/google-drive
+  - /sd/dsa/patterns/arrays-strings/hashing
+  - /sd/fundamentals/capacity-planning
+instagram: https://www.instagram.com/reel/Dg7PvakifXS/
+---
+
+> **Ek line yaad rakho:** Same file do baar mat rakho, ek pointer kaafi hai.
+
+## The problem
+The simple design keeps a separate copy of every file for every user.
+But one viral video gets uploaded by lakhs of people. That is lakhs of identical copies, and the storage bill goes through the roof. Every one of those uploads also burns bandwidth for bytes the server already has.
+
+## How it works
+
+```mermaid
+flowchart LR
+    F["File on the phone"] --> H["Phone computes the file's hash"]
+    H -->|"send hash first"| S["Server: is this hash already stored?"]
+    S -->|"yes"| P["Add a pointer in your account, no upload"]
+    S -->|"no"| U["Upload the file once, store it by hash"]
+```
+
+1. **Before uploading, the phone makes a fingerprint of the file**, a hash.
+2. **The server checks if that hash already exists.**
+3. **If it does,** the file isn't sent again. Your account just gets a pointer to the stored copy. That's why it finishes "instantly".
+4. **If it doesn't,** the file is uploaded once and stored under its hash, so the next person gets the shortcut.
+
+## The interview answer
+- **Content-hash deduplication:** identify files by what's inside them, not by name or owner. Store each unique content once and give users pointers to it.
+- Use a strong cryptographic hash so different files don't collide.
+- Keep a reference count per stored file. Delete the bytes only when no account points to them anymore.
+- Real systems often hash chunks instead of whole files, so a small edit only re-uploads the changed parts.
+
+**Words to say:** content-hash deduplication, content-addressable storage, hash, pointer, reference counting, chunking.
+
+## Follow-up questions
+
+**Can someone claim a file they don't have just by sending its hash?**
+That is a known risk with client-side dedup: knowing the hash would be enough to "own" the file. Fixes include asking the client to prove it has the bytes (for example hashes of random ranges) or doing dedup only on the server side.
+
+**What happens when one user deletes the file?**
+Only their pointer is removed and the reference count drops. The stored copy stays until the count reaches zero, then it can be garbage-collected.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

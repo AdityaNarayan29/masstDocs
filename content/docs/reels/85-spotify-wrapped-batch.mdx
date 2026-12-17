@@ -1,0 +1,49 @@
+---
+title: "#85 · Your whole year in one tap: does Spotify count every song live? (3 Dec 2026)"
+description: Spotify Wrapped 2026 went live with India's charts. Why the app doesn't count your year when you tap, and the batch processing answer interviewers want.
+reel: 85
+related:
+  - /sd/design-patterns/cqrs
+  - /sd/fundamentals/capacity-planning
+  - /sd/building-blocks/cache-strategies
+instagram: https://www.instagram.com/reel/Dg4rS-4hBtY/
+---
+
+> **Ek line yaad rakho:** Bheed se pehle hisaab, bheed mein sirf jawab.
+
+## What happened
+- **Spotify Wrapped 2026 went live on 3 Dec 2026.**
+- **India charts:** Arijit Singh was the #1 artist for the 8th year in a row. "Bairan" by Banjaare became the first Haryanvi #1 song. 7 of the top 10 songs were non-film (Business Today, 4 Dec 2026; The Tribune and AIR News, 3 Dec 2026).
+- **Last year's crowd:** Wrapped 2025 reached 200M+ engaged users in its first 24 hours (TechCrunch, 4 Dec 2025).
+- **Data cutoff:** per Spotify statements cited on Wikipedia, Wrapped data stops being collected before the year ends.
+
+## How Wrapped can open in one second
+
+```mermaid
+flowchart LR
+    L["Listening data for the year"] --> C["Data cutoff"]
+    C --> B["Batch job: one summary per user"]
+    B --> S["Summary store"]
+    A["App on launch day"] -->|"read one result"| S
+```
+
+1. **Stop the data early.** The year's listening is frozen at a cutoff before the year ends.
+2. **Compute in batch.** A big offline job builds every user's summary ahead of time.
+3. **Launch day is just reads.** When you tap, the app reads your ready result. Nothing is counted live.
+
+## The interview answer
+- **The naive design:** when a user opens Wrapped, count all their streams from the database. With crores of people opening it on the same day, the database goes down.
+- **Batch processing / precompute:** do the heavy work offline, before users arrive. Store the result, and serve it with a simple read.
+- **Offline vs online:** the batch path can be slow and thorough. The online path must be fast and cheap, so it only reads.
+
+**Words to say:** batch processing, precompute, offline vs online, data cutoff.
+
+## Follow-up questions
+
+**What if a batch job fails for some users?**
+Make the job retryable per user, track which summaries are done, and re-run only the missing ones before launch. The app can show "not ready yet" instead of computing live.
+
+**Why not compute on demand and cache it?**
+The first request for each user would still hit the database, and on launch day almost every request is a first request. Precomputing removes that spike completely.
+
+*Simplified. Spotify hasn't described its exact Wrapped pipeline in these sources; this is the classic interview answer. Not affiliated with Spotify.*

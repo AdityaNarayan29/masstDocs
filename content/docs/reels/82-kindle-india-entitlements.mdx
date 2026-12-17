@@ -1,0 +1,51 @@
+---
+title: "#82 · Kindle's India store is closing. Why don't your books disappear? (1 Dec 2026)"
+description: Amazon announced that Kindle eBooks will move from Amazon.in to Amazon.com. Why your already-bought library stays, and the entitlement service answer interviewers want.
+reel: 82
+related:
+  - /sd/case-studies/amazon
+  - /sd/security/authorization
+  - /sd/design-patterns/strangler-fig
+  - /sd/fundamentals/microservices
+instagram: https://www.instagram.com/reel/Dg7dT-ei-Kn/
+---
+
+> **Ek line yaad rakho:** Dukaan badal sakti hai, khareeda hua saaman nahi.
+
+## What happened
+- **On 1 Dec 2026, Amazon announced** that the Amazon.in Kindle eBook store will close (as reported by PTI via The Federal and by Chip Dispatch on 1 Dec, and by Upstox and Free Press Journal on 2 Dec).
+- **After 26 Feb 2027**, Kindle eBooks can be bought only through Amazon.com. UPI won't work there; you need an international card.
+- **Kindle Unlimited and Prime Reading** end in India.
+- **Your library stays.** Amazon says already-bought eBooks remain in your library.
+- Amazon gave no reason for the change.
+
+## How the library survives
+
+```mermaid
+flowchart LR
+    A["Amazon.in store"] -.->|"closes"| E["Entitlement service: who owns which book"]
+    B["Amazon.com store"] -->|"new purchases"| E
+    U["Your account"] --> E
+    K["Kindle"] -->|"what can I read?"| E
+```
+
+1. **The store only sells.** A purchase writes one record: this account owns this book.
+2. **Ownership lives with the account,** in a separate entitlement service, not inside the store.
+3. **Switching stores is small.** The login stays the same, and the Kindle simply connects to the new store. The library doesn't move.
+
+## The interview answer
+- **The naive design:** copy every book and every purchase into the new store. Moving that much data at once is risky, and something will break.
+- **Entitlement service:** keep "what did this user buy" as its own service and source of truth, decoupled from the shop that sold it. Stores, payment methods and regions can change without touching it.
+- **The lesson:** separate the thing that changes (the shop) from the thing that must never change (what the user owns).
+
+**Words to say:** entitlements, decoupling, source of truth, data migration.
+
+## Follow-up questions
+
+**How does the Kindle know what you can read?**
+It asks the entitlement service for the account's list of books, then downloads the files. The answer can be cached on the device, so reading works offline.
+
+**What if you really must migrate the data?**
+Move it in small steps: copy in the background, read from both for a while, compare the results, then switch over. Never in one big cut.
+
+*Simplified. Amazon's internal systems aren't public; this is the classic interview answer. Not affiliated with Amazon.*

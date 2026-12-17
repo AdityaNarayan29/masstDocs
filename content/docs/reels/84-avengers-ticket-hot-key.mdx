@@ -1,0 +1,50 @@
+---
+title: "#84 · ₹10,000 for one Avengers ticket: how does the server survive the crowd? (3 Dec 2026)"
+description: "Avengers: Doomsday advance booking in India crossed 13.7 lakh tickets two weeks before release. Why one movie can melt one server, and the hot key answer interviewers want."
+reel: 84
+related:
+  - /sd/building-blocks/sharding
+  - /sd/building-blocks/consistent-hashing
+  - /sd/case-studies/ticket-booking
+  - /sd/building-blocks/cache-strategies
+instagram: https://www.instagram.com/reel/Dg2TukVCoq7/
+---
+
+> **Ek line yaad rakho:** Key aisi chuno ki bheed khud bat jaaye.
+
+## What happened
+- **Avengers: Doomsday releases on 17 Dec 2026.** Two weeks before, India advance booking had crossed **₹84 crore** (including block seats), with **13.7 lakh+ tickets** sold across **9,000+ shows** (Sacnilk figures, as reported by Outlook India and Business Today on 3 Dec 2026).
+- **₹10,000 seats:** premium seats were listed at ₹10,000 at PVR Lower Parel, Mumbai and PVR Palladium, Ahmedabad (Argus News, ScreenStat and Observer Voice, 3 Dec 2026).
+- Reports differ on why the price is ₹10,000 (dynamic pricing or a bundle). There is no official statement.
+
+## Spread the crowd by show, not by movie
+
+```mermaid
+flowchart LR
+    U["Lakhs of users"] --> R["Router: partition key = show"]
+    R --> S1["Server 1: shows A, D"]
+    R --> S2["Server 2: shows B, E"]
+    R --> S3["Server 3: shows C, F"]
+    C["Cache: hot seat maps"] -.-> R
+```
+
+1. **Pick a high-cardinality key.** Partition by show, not by movie. 9,000+ shows means 9,000+ different keys.
+2. **The load spreads.** Those keys land on all servers, so no single server carries the whole movie.
+3. **Cache the hot data.** Data many people read again and again, like the seat map, sits in a cache in front of the database.
+
+## The interview answer
+- **The naive design:** keep each movie's data on one server. This week everyone opens the same movie, so that one server burns while the rest sit idle.
+- **Hot key / hot shard:** when one partition key gets most of the traffic, sharding doesn't help, because all that traffic goes to one shard.
+- **Fix:** choose a partition key with many values that matches how people actually book (the show), and put a cache in front for read-heavy data.
+
+**Words to say:** hot key, hot shard, partition key, sharding, high cardinality, cache.
+
+## Follow-up questions
+
+**What if one show itself becomes hot, like the first day first show?**
+Split further. Partition that show's seats by section or row, and serve the seat map from a cache that refreshes often instead of hitting the database on every view.
+
+**Why not just add more servers?**
+More servers don't help if the key sends all the traffic to one of them. Fix the key first, then add capacity.
+
+*Simplified. Booking platforms' internals aren't public; this is the classic interview answer. Not affiliated with Marvel, Disney, PVR INOX, BookMyShow or District.*

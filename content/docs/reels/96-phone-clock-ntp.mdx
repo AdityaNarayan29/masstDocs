@@ -1,0 +1,53 @@
+---
+title: "#96 · Why is your phone clock never late?"
+description: The wall clock drifts, but your phone stays on time for years. How NTP corrects for network delay, and the clock-sync answer interviewers want.
+reel: 96
+related:
+  - /sd/fundamentals/latency-throughput
+  - /sd/fundamentals/vector-clocks
+  - /sd/fundamentals/distributed-consensus
+instagram: https://www.instagram.com/reel/DhAKdyxiNt3/
+---
+
+> **Ek line yaad rakho:** Time mat poocho, raaste ka time bhi gino.
+
+## The problem
+The simple idea is: ask a server for the time and set it.
+But the answer takes time to travel back. By the time it reaches the phone, it is already old. Across lakhs of machines, each one would be off by its own network delay.
+
+## Where a phone gets its time
+- From the **mobile network** (NITZ, network time sent by the operator).
+- From **internet time servers over NTP**, for example `time.android.com` or `time.apple.com`.
+- The top-level time servers (stratum 1) are themselves synced to **atomic clocks and GPS**.
+
+## How it works
+
+```mermaid
+flowchart LR
+    P["Phone notes send time"] -->|"request"| S["Time server notes its own time"]
+    S -->|"reply"| R["Phone notes receive time"]
+    R --> F["Round trip measured: add half of it to the server time"]
+    A["Atomic clock and GPS"] -.->|"keeps servers accurate"| S
+```
+
+1. **The phone sends a message** and notes when it left.
+2. **The server stamps its time** on the reply.
+3. **The phone notes when the reply arrived.** Now it knows the round-trip delay.
+4. **It adds half the trip** to the server's time, assuming the way there and back took about the same. That is the corrected time.
+
+## The interview answer
+- **Clock sync with NTP:** don't trust a timestamp that travelled over the network as-is. Measure the round-trip delay and correct for it.
+- **Hierarchy (strata):** a few servers sit next to atomic or GPS clocks, and everyone else syncs from them. This spreads the load.
+- **Small corrections:** clocks are adjusted gradually and re-synced regularly, so they don't drift far between checks.
+
+**Words to say:** clock sync, NTP, round-trip delay, clock drift, stratum, atomic clock, GPS.
+
+## Follow-up questions
+
+**What if the way there is slower than the way back?**
+Then "half the round trip" is wrong by the difference. NTP can't see that asymmetry, which is why it is very close but not perfect. Systems that need tighter sync use GPS or dedicated protocols on local networks.
+
+**Can you use synced clocks to order events across servers?**
+Not safely. Even synced clocks differ slightly, so two events close in time can look reversed. Use logical clocks or vector clocks when the order of events matters.
+
+*Simplified; phones also take time from the mobile network. The classic interview answer. Not affiliated with Google or Apple.*

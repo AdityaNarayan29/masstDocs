@@ -1,0 +1,40 @@
+---
+title: "#162 · Messy room on the call, but nobody saw it?"
+description: How video calls blur only what's behind you. Person segmentation, the mask, and why it runs on the device.
+reel: 162
+---
+
+> **Ek line yaad rakho:** Pehle insaan pehchano, phir baaki dhundhla karo.
+
+## The problem
+Blurring a fixed region (sharp centre, blurry edges) breaks as soon as you move. A raised hand gets blurred too.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    F["Camera frame"] --> M["Small on-device model"]
+    M --> K["Mask: person vs background per pixel"]
+    K --> B["Blur outside the mask"]
+    B --> O["Output frame"]
+```
+
+1. **Segmentation:** a small model labels each pixel of each frame as person or background.
+2. **The labels form a mask.** Pixels outside the mask are blurred, and pixels inside stay sharp.
+3. **It runs on the phone, every frame,** so the video doesn't stall waiting for a server.
+
+## The interview answer
+- **Segmentation + mask, on-device:** do per-frame ML locally when it has to keep up with live video and the raw frames are private.
+- Keep the model small, and smooth the mask between frames so the edges don't flicker.
+
+**Words to say:** segmentation, mask, on-device inference, per-frame processing.
+
+## Follow-up questions
+
+**Why not do it on the server?**
+Sending every raw frame to a server adds delay and bandwidth, and it exposes your room. On-device keeps it fast and private.
+
+**How do you stop the edges flickering?**
+Smooth the mask over time (blend it with the previous frame's mask) and feather the edge before blurring.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

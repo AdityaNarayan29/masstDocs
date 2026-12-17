@@ -1,0 +1,41 @@
+---
+title: "#160 · Wrong PIN a few times, and UPI stops?"
+description: Why the bank, not your phone, counts wrong PIN attempts, and the lockout-counter answer interviewers want.
+reel: 160
+---
+
+> **Ek line yaad rakho:** Ginti phone pe nahi, bank ke paas.
+
+## The problem
+A thief with your phone can try PINs. If the app counted the wrong tries, a reinstall would reset the count to zero.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Phone: wrong PIN"] --> B["Bank server"]
+    B --> C["failed_attempts[account] += 1"]
+    C -->|"limit crossed"| L["Lock with timer"]
+    L -->|"timer ends"| R["Counter back to 0"]
+```
+
+1. **Every PIN check happens at the bank.**
+2. **The bank keeps a counter per account** (not per device).
+3. **Crossing the limit locks the account for a time window.** When the window ends, the counter resets.
+
+## The interview answer
+- **Server-side lockout counter with a TTL:** keep the count where the attacker can't reset it.
+- Store it in a fast store with an expiry, for example a Redis key with a TTL.
+- This differs from rate limiting: it counts *failures for one account*, not requests from one client.
+
+**Words to say:** lockout counter, server-side state, TTL, brute-force protection.
+
+## Follow-up questions
+
+**Can attackers lock out real users on purpose?**
+Yes, that is the downside. Mitigate it with progressive delays instead of hard locks, extra checks on unknown devices, and alerts to the owner.
+
+**Where do you keep the counter if there are many servers?**
+In a shared store (a cache with TTL or the accounts DB), updated atomically, so every server sees the same count.
+
+*Attempt limits and lock times vary by bank. Simplified, the classic interview answer.*

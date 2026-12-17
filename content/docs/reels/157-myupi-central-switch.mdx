@@ -1,0 +1,49 @@
+---
+title: "#157 · Every UPI app's history in one place? (15–16 Dec 2026)"
+description: NPCI's MyUPI opened inside UPI apps like PhonePe, Paytm and BHIM, showing payments and AutoPay from every app in one view. Why that is easy for a central switch, and the hub-and-spoke answer interviewers want.
+reel: 157
+---
+
+> **Ek line yaad rakho:** Sab raaste ek chowk se, toh hisaab bhi wahin.
+
+## What happened
+- **MyUPI moved into UPI apps.** NPCI's MyUPI, its AI support platform, can now be opened from apps including PhonePe, Paytm and BHIM ([Storyboard18, 15 Dec 2026](https://www.storyboard18.com/digital/google-pay-amazon-pay-absent-as-npci-expands-myupi-integrations-ws-l-116839.htm)).
+- **One view across apps.** It brings "transaction histories and UPI AutoPay mandates across different applications" into one interface.
+- **Not on the list:** Google Pay, Amazon Pay, CRED and WhatsApp Pay. NPCI has not said why ([Elets BFSI, 16 Dec 2026](https://bfsi.eletsonline.com/npci-myupi-apps-google-pay/)).
+- **Safety Switch:** a user can ask NPCI to decline outgoing UPI payments from selected bank accounts. NPCI does not guarantee that every transaction is blocked.
+- **The app count differs by report** (12 in one, 19 in another), so we don't quote one.
+
+## The problem
+You want one screen with every payment from every app. If you ask each app for its data, you get different formats. And if one app is down, the history has gaps.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["PhonePe"] --> S["NPCI UPI switch"]
+    B["Paytm"] --> S
+    C["BHIM"] --> S
+    S --> X["Payer bank"]
+    S --> Y["Payee bank"]
+    S --> H["One history + Safety Switch"]
+```
+
+1. **Every UPI payment passes through NPCI's switch**, whichever app started it.
+2. **The full record already sits at the hub**, so a single view doesn't need every app to cooperate.
+3. **A control placed at the hub covers every app at once.** The Safety Switch is one example.
+
+## The interview answer
+- **Hub and spoke / central switch:** when every request already flows through one hub, aggregate and enforce rules there, not at each spoke.
+- **The trade-off:** the hub becomes critical. It needs replication, failover and strict capacity planning.
+
+**Words to say:** central switch, hub and spoke, single source of truth, kill switch.
+
+## Follow-up questions
+
+**Isn't the switch a single point of failure?**
+Logically central doesn't mean one machine. Run the switch active-active across data centres, partition the load, and fail over on health checks.
+
+**How would you serve the history fast to crores of users?**
+Write each transaction to an append-only log at the switch, then build per-user read views (indexed by VPA or account) asynchronously, with a cache in front.
+
+*MyUPI's internals aren't public. The design shown is simplified, the classic interview answer. Not affiliated with NPCI or any UPI app.*

@@ -1,0 +1,43 @@
+---
+title: "#159 · How did the OTP fill itself?"
+description: Apps auto-fill your OTP without permission to read your SMS. The SMS Retriever API's app hash, and why it is the safe design.
+reel: 159
+---
+
+> **Ek line yaad rakho:** Chitthi pe naam likho, toh sahi ghar pahunche.
+
+## The problem
+To find the OTP on its own, an app would have to read SMS. But permission to read every SMS would also let it read your bank messages.
+
+## What Android documents
+- The [SMS Retriever API](https://developers.google.com/identity/sms-retriever/overview) lets an app verify a phone number "without requiring any extra app permissions".
+- The [verification SMS](https://developers.google.com/identity/sms-retriever/verify) must "include an 11-character hash string that identifies your app" and be "no longer than 140 bytes".
+
+## How it works
+
+```mermaid
+flowchart LR
+    S["App's server"] -->|"SMS with OTP + 11-char app hash"| P["Phone OS"]
+    P -->|"hash matches: this one SMS only"| A["The app"]
+    P -.->|"every other SMS"| X["never shown to the app"]
+```
+
+1. **The app asks the OS to listen** for one verification SMS.
+2. **The server adds the app's hash to the SMS.**
+3. **The OS matches the hash** and hands only that message to that app.
+
+## The interview answer
+- **App hash / scoped delivery:** don't give a client broad read access to find one item. Tag the item, and let a trusted middle layer (the OS) route it.
+- This is least privilege in action.
+
+**Words to say:** app hash, least privilege, scoped access, SMS Retriever API.
+
+## Follow-up questions
+
+**What if a malicious app copies the hash?**
+The hash is derived from the app's package name and signing certificate. Another app signed differently can't match it.
+
+**How does iOS do it?**
+It works differently. The keyboard suggests the code from the message (security code autofill), and the app never gets the SMS.
+
+*Android only; simplified. Not affiliated with Google.*

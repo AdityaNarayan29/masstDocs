@@ -1,0 +1,42 @@
+---
+title: "#161 · Wrong card number, instant error?"
+description: Payment pages catch a mistyped card number before asking the bank. The Luhn check digit, worked through on an example.
+reel: 161
+---
+
+> **Ek line yaad rakho:** Number khud bata deta hai, wo sahi hai ya nahi.
+
+## The problem
+Sending every typed number to the bank costs a network call per typo, and the user has to wait each time.
+
+## How it works: the Luhn check digit
+Card numbers end in a check digit (ISO/IEC 7812-1) computed from the other digits with the Luhn formula.
+
+Example: **12344** (payload 1234, check digit 4).
+
+```mermaid
+flowchart LR
+    A["1 2 3 4 4"] --> B["From the right, double every 2nd digit: 1 4 3 8 4"]
+    B --> C["Add: 1+4+3+8+4 = 20"]
+    C --> D["20 % 10 == 0, so valid"]
+```
+
+1. **Double every second digit from the right.** If a result is above 9, subtract 9.
+2. **Add up all the digits.**
+3. **The total must be divisible by 10.** Change any single digit and it won't be.
+
+## The interview answer
+- **Check digit:** a tiny piece of redundancy inside an ID lets the client reject typos locally.
+- **It is not security.** It catches mistakes, not fraud. The bank still authorises the payment.
+
+**Words to say:** check digit, Luhn, client-side validation, fail fast.
+
+## Follow-up questions
+
+**What does Luhn miss?**
+It catches every single-digit error and most swaps of neighbouring digits, but not all of them (for example 09 ↔ 90).
+
+**Where else are check digits used?**
+ISBNs, IMEI numbers, and many national ID and bank account formats.
+
+*Example number, not a real card. Simplified.*

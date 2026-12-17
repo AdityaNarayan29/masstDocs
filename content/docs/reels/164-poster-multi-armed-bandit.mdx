@@ -1,0 +1,42 @@
+---
+title: "#164 · Same movie, a different poster for everyone?"
+description: Why streaming apps show you one poster and your friend another. Choosing artwork per user with a multi-armed bandit.
+reel: 164
+---
+
+> **Ek line yaad rakho:** Movie wahi, darwaza tumhare hisaab ka.
+
+## The problem
+Showing everyone the single most-clicked poster loses the people who like something else. An action fan won't click a romance poster.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    M["Movie: posters A, B, C"] --> B["Bandit"]
+    U["User like you"] --> B
+    B -->|"mostly: best for people like you"| S["Show poster"]
+    B -->|"sometimes: try another"| S
+    S --> C["Click / no click"]
+    C -->|"update scores"| B
+```
+
+1. **Each movie has several posters.**
+2. **Exploit:** mostly show the poster that people similar to you clicked most.
+3. **Explore:** sometimes try a different one, raise its score on a click and lower it otherwise, and keep learning.
+
+## The interview answer
+- **Multi-armed bandit (explore vs exploit):** learn online which option works, without running a fixed A/B test for weeks.
+- Adding user context makes it a contextual bandit.
+
+**Words to say:** multi-armed bandit, explore vs exploit, contextual bandit, online learning.
+
+## Follow-up questions
+
+**How is this different from an A/B test?**
+An A/B test splits traffic evenly until the end. A bandit shifts traffic towards the winner while it learns, so fewer users see the weaker option.
+
+**What's the risk?**
+Clickbait. A poster that gets clicks but leads to short watches. Reward real viewing, not just the click.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

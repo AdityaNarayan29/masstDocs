@@ -1,0 +1,42 @@
+---
+title: "#158 · Blocked, or just offline?"
+description: Why WhatsApp doesn't tell you that you were blocked, and the silent-drop answer interviewers want.
+reel: 158
+---
+
+> **Ek line yaad rakho:** Mana karo, par shor mat karo.
+
+## The problem
+The blocker shouldn't be exposed. If the app told you "you are blocked", you'd know at once, and the privacy the block gives would be gone.
+
+## What WhatsApp says
+[WhatsApp Help, "Being blocked by someone"](https://faq.whatsapp.com/666362298345682/?locale=en_US): if someone blocks you, you can no longer see their last seen or online, their status updates or profile photo changes. Messages you send show only one grey tick. "We can't tell you if someone has blocked you, or who has blocked you", and the same signs "may also be due to other reasons".
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["Sender"] --> S["Server"]
+    S -->|"blocked: hold quietly, no error"| X["(not delivered)"]
+    S -->|"same response as offline"| A
+```
+
+1. **The server checks the block list** when a message arrives.
+2. **It drops or holds the message silently.** No error goes back.
+3. **The sender sees the same signals as for an offline user:** one tick and no presence.
+
+## The interview answer
+- **Silent drop / indistinguishable responses:** design the "denied" path so it looks exactly like a normal path. This way it leaks no information.
+- The same idea shows up in login forms ("if the account exists, we've sent an email") and in rate limiters that avoid revealing their thresholds.
+
+**Words to say:** silent drop, privacy by design, no information leak.
+
+## Follow-up questions
+
+**What happens to messages sent while blocked, after an unblock?**
+In the classic design they are not delivered later. The drop is final, so unblocking can't reveal the block.
+
+**How do you check the block list fast at scale?**
+Store each user's block list next to their profile (sharded by user ID), cache it, and check it on the write path before fan-out.
+
+*The server design is the classic interview answer, not WhatsApp's confirmed design. Not affiliated with WhatsApp or Meta.*

@@ -1,0 +1,40 @@
+---
+title: "#165 · The next reel plays with no loading. How?"
+description: Short-video apps start the next video instantly even on an ordinary connection. Prefetching only the start of upcoming videos.
+reel: 165
+---
+
+> **Ek line yaad rakho:** Tum swipe karo, usse pehle reel taiyaar.
+
+## The problem
+If the download starts only when you swipe, you wait, and the screen stays black until enough video arrives.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    W["You watch reel N"] --> P["App prefetches the first seconds of N+1, N+2…"]
+    P --> C["Phone cache"]
+    S["Swipe"] --> C
+    C --> PLAY["Plays instantly; the rest streams in"]
+```
+
+1. **While you watch, the app downloads the start** of the next few reels in the background.
+2. **Only the first few seconds, not the whole reel,** so data isn't wasted on videos you skip.
+3. **When you swipe, playback starts from the phone's cache,** while the rest streams in.
+
+## The interview answer
+- **Prefetching:** predict the next request and fetch it before the user asks. Limit it by how far ahead you go and how many bytes you fetch.
+- Combine it with adaptive bitrate (see #92), so the prefetched part matches the network.
+
+**Words to say:** prefetching, predictive loading, cache, bandwidth budget.
+
+## Follow-up questions
+
+**How many videos ahead should you prefetch?**
+Tune it by network and battery. Go further on Wi-Fi and less on mobile data or low battery, and stop when the user is scrolling fast.
+
+**What if the user skips most videos?**
+Fetch only the first segment of each, and cancel pending prefetches when the user scrolls past.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

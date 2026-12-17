@@ -1,0 +1,39 @@
+---
+title: "#166 · One tick, and it believed you're human?"
+description: Why the "I'm not a robot" box often needs only a click. Risk scoring from signals, and puzzles only when the score is doubtful.
+reel: 166
+---
+
+> **Ek line yaad rakho:** Tick nahi, tumhara bartaav pehchana gaya.
+
+## The problem
+Hard puzzles hurt people, and newer bots can solve them anyway.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S["Signals: interaction, browser/device, history"] --> R["Risk score"]
+    R -->|"good"| P["Pass on the tick"]
+    R -->|"doubtful"| Q["Show a puzzle"]
+    R -->|"bad"| B["Block"]
+```
+
+1. **Before you click, the system collects signals:** how the pointer moved, what browser and device you use, and what happened earlier.
+2. **It computes a risk score.**
+3. **A good score passes on the tick.** Only a doubtful score gets a puzzle.
+
+## The interview answer
+- **Risk-based (adaptive) checks:** score every request and add friction only where the risk is high. Login protection and payment fraud checks use the same idea.
+
+**Words to say:** risk score, bot detection, adaptive challenge, friction only when needed.
+
+## Follow-up questions
+
+**What about privacy?**
+Collect the fewest signals you need, avoid storing raw data, and explain it in the privacy policy.
+
+**How do you keep the model fresh?**
+Bots adapt. Retrain on recent labelled traffic, watch false positives (real users blocked), and keep a fallback challenge.
+
+*Simplified, the classic interview answer. No vendor's confirmed design.*

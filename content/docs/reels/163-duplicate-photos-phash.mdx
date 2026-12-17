@@ -1,0 +1,40 @@
+---
+title: "#163 · How does the gallery know these photos are the same?"
+description: Finding near-duplicate photos even when size and crop differ. Perceptual hashing versus normal hashes.
+reel: 163
+---
+
+> **Ek line yaad rakho:** File mat milao, photo ki shakal milao.
+
+## The problem
+A normal (cryptographic) hash changes completely when one pixel changes. So a WhatsApp copy or a crop never matches the original.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Photo"] --> S["Shrink + greyscale"]
+    S --> H["Short fingerprint (bits)"]
+    H --> C["Compare: count differing bits"]
+    C -->|"very few"| D["Duplicate"]
+```
+
+1. **Perceptual hash:** shrink the photo and make it black and white, then turn its overall shape into a short fingerprint.
+2. **Similar photos give similar fingerprints.**
+3. **Compare two fingerprints by counting the bits that differ** (the Hamming distance). Very few differences means a duplicate.
+
+## The interview answer
+- **Perceptual hash + Hamming distance** for near-duplicate detection. A cryptographic hash (like SHA-256, see #123) is for exact integrity checks.
+- At scale, bucket the fingerprints so you only compare photos that are likely matches.
+
+**Words to say:** perceptual hash, Hamming distance, near-duplicate detection.
+
+## Follow-up questions
+
+**How do you avoid comparing every pair among lakhs of photos?**
+Split each fingerprint into chunks and index by chunk. Two photos that are close must share at least one chunk, so you only compare inside those buckets.
+
+**When does a perceptual hash fail?**
+On heavy edits: big crops, rotations, or overlays. Learned image embeddings handle those better.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

@@ -1,0 +1,45 @@
+---
+title: "#102 · Your friend got the new feature, you didn't"
+description: Same app, same update, different features. Feature flags let the server turn a feature on for a growing percentage of users, and off again without a new release.
+reel: 102
+related:
+  - /sd/fundamentals/availability
+  - /sd/observability/monitoring
+  - /sd/architecture/api-gateway
+instagram: https://www.instagram.com/reel/DhBDb9fygfe/
+---
+
+> **Ek line yaad rakho:** Pehle thodon ko do, phir sabko.
+
+## The problem
+Shipping a feature to everyone at once means a bug hits every phone at once. Rolling back needs a new app release, which takes days.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["App with the new code (switched off)"] --> F["Flag service"]
+    F -->|"1% → 5% → 50% → 100%"| U["Users who get the feature"]
+    M["Crash / error metrics"] --> F
+    F -->|"spike"| OFF["Switch off, no new release"]
+```
+
+1. **Ship the code switched off.** Everyone gets the same update.
+2. **A server-side flag decides who sees it:** a stable hash of the user id puts each user in or out of the current percentage.
+3. **Grow the percentage while watching metrics**; if crashes rise, flip it off instantly.
+4. **The same switch runs A/B tests:** half see the new design, half the old one, and the better one wins.
+
+## The interview answer
+- **Feature flags + staged (canary) rollout** decouple deploy from release, limit the blast radius, and give an instant kill switch. App stores also support staged rollouts (e.g. Google Play).
+
+**Words to say:** feature flag, staged rollout, canary, kill switch, A/B test, blast radius.
+
+## Follow-up questions
+
+**How do you keep a user in the same group every time?**
+Hash the user id with the flag name and compare it to the percentage. The same user always lands in the same bucket.
+
+**What's the cost of flags?**
+Old flags pile up as dead code paths. Remove each flag once the feature is fully on.
+
+*Simplified, the classic interview answer. Percentages are examples.*

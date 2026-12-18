@@ -1,0 +1,44 @@
+---
+title: "#109 · Phone died, but the note was saved"
+description: Battery ran out mid-typing, yet the note survived up to the last line. A write-ahead log records each change before the real file is touched.
+reel: 109
+related:
+  - /sd/system-components/db
+  - /sd/fundamentals/replication
+  - /sd/design-patterns/event-sourcing
+instagram: https://www.instagram.com/reel/DhDgTeEO8qQ/
+---
+
+> **Ek line yaad rakho:** Pehle diary mein likho, phir file chhuo.
+
+## The problem
+Rewriting the whole file on every save is risky. If power goes mid-write, the file is half old, half new, and broken.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Change"] --> L["Append to the log (fast, sequential)"]
+    L --> F["Apply to the main file later"]
+    X["Crash"] --> R["Restart: read the log"]
+    R --> A["Replay complete entries, drop the half-written one"]
+```
+
+1. **Every change is appended to a small log first**, in order, before the main file changes.
+2. **The main file is updated later** from the log (a checkpoint).
+3. **After a crash, the app reads the log:** complete entries are applied again, the incomplete last one is thrown away. SQLite's WAL mode works this way.
+
+## The interview answer
+- **Write-ahead logging** gives durability and crash recovery: appends are fast and atomic per entry, and the log is the source of truth until the checkpoint.
+
+**Words to say:** write-ahead log, durability, append-only, checkpoint, crash recovery, replay.
+
+## Follow-up questions
+
+**Doesn't the log grow forever?**
+No. After a checkpoint copies changes into the main file, the old part of the log is truncated.
+
+**How does the app know an entry is complete?**
+Each entry ends with a checksum or commit marker. An entry without a valid one is treated as never written.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

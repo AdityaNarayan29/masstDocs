@@ -1,0 +1,45 @@
+---
+title: "#104 · Pressed shuffle, same singer three times?"
+description: A truly random shuffle often plays the same artist back to back, and people say it isn't random. Spotify's 2014 fix spreads each artist's songs across the playlist.
+reel: 104
+related:
+  - /sd/dsa/patterns/arrays-strings/two-pointers
+  - /sd/dsa/patterns/arrays-strings/hashing
+instagram: https://www.instagram.com/reel/Dg7x70GByYU/
+---
+
+> **Ek line yaad rakho:** Random mat dikhao, random jaisa mehsoos karao.
+
+## The problem
+A fair random shuffle (Fisher–Yates) treats every order as equally likely. That includes orders where one artist's songs land next to each other, and to a listener that feels broken.
+
+Spotify's engineering blog ("How to shuffle songs?", 28 Feb 2014) says it used Fisher–Yates, got exactly these complaints, and switched to a method that spreads each artist's songs across the playlist, inspired by dithering.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    G["Group songs by artist"] --> S["Shuffle inside each group"]
+    S --> P["Place each artist's songs at even gaps"]
+    P --> O["Add a small random offset"]
+    O --> M["Merge by position"]
+```
+
+1. **Group by artist** and shuffle each group on its own.
+2. **Spread each group evenly:** an artist with 3 songs in a 30-song list gets roughly every 10th slot.
+3. **Add a random offset** so the pattern doesn't look mechanical, then merge everything by position.
+
+## The interview answer
+- **Perceived randomness beats true randomness** for user-facing features. Constrain the random output (spread, no repeats within a window) to match what people expect.
+
+**Words to say:** Fisher–Yates, uniform shuffle, spread / dithering, constraints, user perception.
+
+## Follow-up questions
+
+**Is the new shuffle still random?**
+Yes, within constraints. The order inside each artist and the offsets are random; only the clustering is removed.
+
+**How would you test it?**
+Measure the distance between songs by the same artist over many shuffles and compare it with a plain Fisher–Yates baseline.
+
+*Source: Spotify Engineering, "How to shuffle songs?" (2014). Simplified; not affiliated with Spotify.*

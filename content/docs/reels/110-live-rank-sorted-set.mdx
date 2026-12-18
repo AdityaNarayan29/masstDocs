@@ -1,0 +1,44 @@
+---
+title: "#110 · Your rank among crores, instantly"
+description: Points change on every ball, yet your fantasy rank updates in a second. A sorted set keeps everyone ordered by score, so a rank lookup is O(log N).
+reel: 110
+related:
+  - /sd/dsa/patterns/heaps/heap
+  - /sd/building-blocks/sharding
+  - /sd/building-blocks/cache-strategies
+instagram: https://www.instagram.com/reel/DhFCmaZPKTu/
+---
+
+> **Ek line yaad rakho:** Har baar sab mat sort karo, order mein hi rakho.
+
+## The problem
+Sorting crores of users after every ball is far too slow, and most users' scores didn't even change.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    E["Ball: points change for some users"] --> Z["Sorted set: update only those scores"]
+    Z --> R["Rank query: O(log N)"]
+    Z --> T["Top 100: read the head of the set"]
+```
+
+1. **Keep every user in a sorted set** keyed by score (Redis `ZADD`).
+2. **When points change, update only that user's position.** The rest of the list stays put.
+3. **Ask for a rank** (Redis `ZREVRANK`) in O(log N); the top of the list is simply the first entries.
+
+## The interview answer
+- **Sorted sets (skip list + hash map)** for live leaderboards: O(log N) updates and rank lookups, O(1) score lookups.
+- At very large scale, shard by contest and merge, or show exact ranks near the top and approximate buckets lower down.
+
+**Words to say:** sorted set, skip list, O(log N), ZADD / ZREVRANK, sharded leaderboard.
+
+## Follow-up questions
+
+**How do you handle ties?**
+Add a tie-breaker to the score, such as the time the points were reached, so order is stable.
+
+**One sorted set for crores of users is huge. Then what?**
+Split by contest or league. For a global rank, keep score-range counts so you can compute "how many are above me" without one giant set.
+
+*Simplified, the classic interview answer, not any fantasy app's confirmed design.*

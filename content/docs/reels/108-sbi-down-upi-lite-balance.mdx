@@ -1,0 +1,47 @@
+---
+title: "#108 · UPI was down, but UPI Lite still worked (27 Nov – 7 Dec 2026)"
+description: During SBI's repeated UPI and YONO disruptions, the bank kept telling customers to use UPI Lite. Why an on-device balance keeps small payments working when the core system is busy.
+reel: 108
+related:
+  - /sd/fundamentals/availability
+  - /sd/building-blocks/write-behind
+  - /sd/fundamentals/scalability
+instagram: https://www.instagram.com/reel/Dg0EvkDCCT1/
+---
+
+> **Ek line yaad rakho:** Har baar bank mat jao, chhutta jeb mein rakho.
+
+## What happened
+- **SBI services were hit several times between 27 November and 7 December 2026:** UPI, net banking, YONO, IMPS and other channels during scheduled maintenance on 27 Nov, a UPI shutdown on 28 Nov, IMPS issues on 29 Nov and YONO issues on 30 Nov. In most of these cases SBI pointed customers to UPI Lite (Goodreturns, 3 Dec 2026).
+- **7 December 2026:** SBI announced planned downtime from 2:15 to 3:30 AM (Goodreturns, 7 Dec). Reports also described intermittent UPI disruptions that day, and SBI advised UPI Lite and ATMs (The420, 7 Dec).
+- **UPI Lite** keeps a small balance for low-value payments that go through without a PIN. Topping it up needs the PIN. NPCI explainers describe it as reducing real-time load on banks' core systems. Limits differ across sources, so none are quoted here.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    T["Top-up once, with PIN"] --> CBS["Bank core system"]
+    CBS --> L["UPI Lite balance"]
+    P["Small payment, no PIN"] --> L
+    L --> OK["Paid, without hitting the core system each time"]
+```
+
+1. **Load money once.** A top-up goes through the bank's core system with your PIN.
+2. **Spend from the balance.** Small payments are deducted from that balance, without a PIN and without a core-banking call every time.
+3. **Fewer heavy calls.** When the core system is busy or under maintenance, small payments have far less to depend on.
+
+## The interview answer
+- **Offload the core system:** pre-fund a small balance and serve frequent, low-value operations from it. The expensive system handles only the occasional top-up.
+- The trade-off is a capped balance and reconciliation later, which is why limits stay small.
+
+**Words to say:** pre-funded wallet, offloading, core banking, availability, reconciliation.
+
+## Follow-up questions
+
+**What stops someone from spending the same Lite balance twice?**
+The balance and its counter are updated atomically, and every payment is later settled and reconciled with the bank's ledger. That is also why the cap is small.
+
+**Why still need a PIN for the top-up?**
+The top-up moves real money out of the bank account, so it gets full authentication. Only the small pre-funded spends skip it.
+
+*Simplified; fan explainer based on Goodreturns and The420 reports. Not affiliated with SBI or NPCI.*

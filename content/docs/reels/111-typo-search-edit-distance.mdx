@@ -1,0 +1,44 @@
+---
+title: "#111 · Wrong spelling, right result"
+description: Type "panner tikka" and the app shows paneer tikka. Edit distance measures how many letter changes separate two words; search returns the closest popular matches.
+reel: 111
+related:
+  - /sd/case-studies/typeahead
+  - /sd/dsa/patterns/dp/grid-2d
+  - /sd/dsa/patterns/trees/trie
+instagram: https://www.instagram.com/reel/DhFa6nFBHd4/
+---
+
+> **Ek line yaad rakho:** Exact mat dhoondo, sabse kareeb dhoondo.
+
+## The problem
+Exact matching returns zero results for one wrong letter, and the user gives up.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    Q["Query: panner"] --> C["Candidate words within 1–2 edits"]
+    C --> D["Edit distance: panner → paneer = 1"]
+    D --> R["Rank by distance + popularity"]
+    R --> OUT["paneer tikka"]
+```
+
+1. **Edit (Levenshtein) distance** = the fewest single-letter inserts, deletes or substitutions to turn one word into another. "panner" → "paneer" is 1.
+2. **Find candidates quickly** (n-gram or trie index) instead of comparing with every word.
+3. **Rank** by smallest distance, then by popularity. Phone keyboards use the same idea for autocorrect.
+
+## The interview answer
+- **Fuzzy search with edit distance**: dynamic programming over two strings, limited to 1–2 edits, with an index to find candidates fast.
+
+**Words to say:** edit distance, Levenshtein, fuzzy matching, n-grams, ranking by popularity.
+
+## Follow-up questions
+
+**What's the cost of computing edit distance?**
+O(m × n) for two words of lengths m and n. That's cheap per pair; the hard part is not comparing against every word, which is why you index.
+
+**How do you handle "biriyani" vs "biryani" vs "biriani"?**
+Allow 1–2 edits and boost the most-ordered spelling. Logged corrections ("searched X, then clicked Y") teach the system common typos.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

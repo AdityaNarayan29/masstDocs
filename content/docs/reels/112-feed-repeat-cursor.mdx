@@ -1,0 +1,44 @@
+---
+title: "#112 · Scrolled the feed, saw the same post twice?"
+description: Offset pagination shifts when new posts arrive at the top, so you see repeats. Cursor pagination asks for posts after the last one you saw.
+reel: 112
+related:
+  - /sd/case-studies/news-feed
+  - /sd/communication/rest
+  - /sd/building-blocks/indexing
+instagram: https://www.instagram.com/reel/Dg90Vf_i5ka/
+---
+
+> **Ek line yaad rakho:** Page number mat yaad rakho, bookmark rakho.
+
+## The problem
+With offset pagination, page 2 means "skip 10, give the next 10". If new posts are added at the top while you scroll, every post moves down. The skip now lands on posts you already saw, so they repeat.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Client: last post id = 120"] --> S["Server: posts older than 120, limit 10"]
+    S --> R["Next page + new cursor"]
+    N["New posts at the top"] -. no effect .-> S
+```
+
+1. **The server returns a cursor** with each page: an opaque bookmark, usually the sort key of the last item (time + id).
+2. **The next request sends the cursor:** "give me 10 posts after this one".
+3. **New posts at the top don't shift anything**, because the query is anchored to an item, not a count.
+
+## The interview answer
+- **Cursor (keyset) pagination** for feeds and infinite scroll: stable under inserts, and fast because it uses the index instead of skipping rows.
+- Offset is fine for small, static lists where users jump to page N.
+
+**Words to say:** offset vs cursor, keyset pagination, stable ordering, opaque cursor, index seek.
+
+## Follow-up questions
+
+**Why include the id in the cursor, not just the timestamp?**
+Two posts can share a timestamp. Time + id is a unique, stable sort key.
+
+**Can a user jump to page 50 with cursors?**
+Not directly. Cursors move forward (or back) step by step, which is fine for feeds but not for numbered pages.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

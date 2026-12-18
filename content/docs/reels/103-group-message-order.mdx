@@ -1,0 +1,46 @@
+---
+title: "#103 · The answer before the question in your group chat?"
+description: On a slow network messages arrive out of order, yet everyone sees the same order. A server-assigned sequence number per chat, not phone clocks.
+reel: 103
+related:
+  - /sd/case-studies/whatsapp
+  - /sd/fundamentals/vector-clocks
+  - /sd/fundamentals/consistency
+instagram: https://www.instagram.com/reel/DhCwFrTg129/
+---
+
+> **Ek line yaad rakho:** Ghadi pe bharosa mat karo, number pe karo.
+
+## The problem
+Sorting by each phone's timestamp fails because device clocks drift. A phone two minutes ahead puts its reply above the question.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["Phone A sends"] --> S["Chat server"]
+    B["Phone B sends"] --> S
+    S -->|"seq 41, 42, 43"| R["Every member"]
+    R --> G{"Gap in numbers?"}
+    G -->|"yes"| F["Fetch the missing message first"]
+    G -->|"no"| SHOW["Show in order"]
+```
+
+1. **Every message passes through the server**, which gives it the next number for that chat.
+2. **Phones sort by that number**, not by their own clock.
+3. **A gap (41, 43) means something is missing**: the phone fetches 42 before showing 43.
+
+## The interview answer
+- **Per-conversation sequence numbers** assigned by a single authority give one total order for everyone in the chat. Use the timestamp only for display.
+
+**Words to say:** sequence number, total order, clock skew, gap detection, per-partition ordering.
+
+## Follow-up questions
+
+**Doesn't one counter per chat become a bottleneck?**
+It's per chat, not global. Each chat's counter lives on one partition, so millions of chats spread across many servers.
+
+**What about messages typed offline?**
+They get a temporary local position and receive their real sequence number when they reach the server.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

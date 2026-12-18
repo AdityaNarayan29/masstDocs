@@ -1,0 +1,48 @@
+---
+title: "#118 · ChatGPT isn't on Google's trending list? (9 Dec 2026)"
+description: Google's Year in Search 2026 for India has Gemini and Claude in the top 10 trending searches, but not ChatGPT. Trending means rising over a baseline, not the biggest count.
+reel: 118
+related:
+  - /sd/case-studies/typeahead
+  - /sd/observability/monitoring
+  - /sd/building-blocks/indexing
+instagram: https://www.instagram.com/reel/Dg4WNZEBxho/
+---
+
+> **Ek line yaad rakho:** Trending matlab bada nahi, badhta hua.
+
+## What happened
+- **Google released India's Year in Search 2026 on 9 December 2026** (Beebom and Republic World, 9 Dec).
+- **Top 10 trending searches in India:** 1 Gold rate today, 2 IPL, 3 WPL, 4 FIFA World Cup, 5 NPCI, 6 Silver rate today, 7 T20 World Cup, 8 "67", 9 Google Gemini, 10 Claude. ChatGPT is not in the top 10.
+- Beebom describes the list as searches whose interest jumped the most compared with the previous year and stayed high, not the most-searched terms. Google's exact method isn't public.
+
+## How "trending" is usually computed (simplified)
+
+```mermaid
+flowchart LR
+    Q["Search counts per term"] --> B["Compare with the term's own baseline (last year)"]
+    B --> R["Rise ratio"]
+    R --> S["Kept high for a while?"]
+    S --> T["Trending list"]
+```
+
+1. **Count per term** over time.
+2. **Compare each term with its own past.** A term that is always huge barely moves against its baseline.
+3. **Rank by the jump**, and keep only terms that stayed high (not a one-hour blip).
+
+So ChatGPT missing from the list doesn't mean few people searched for it. Its baseline was already high.
+
+## The interview answer
+- **Spike detection against a baseline:** trending = growth relative to normal, not absolute volume. Smooth the counts, require the rise to last, and filter spam.
+
+**Words to say:** baseline, growth ratio, time windows, spike detection, smoothing.
+
+## Follow-up questions
+
+**How do you stop a bot from making a term "trend"?**
+Count unique users instead of raw queries, down-weight suspicious traffic, and require the rise to show up across regions and over time.
+
+**Year list vs "trending now": what changes?**
+Only the window. "Now" compares the last hour or day with the previous days; the year list compares this year with last year.
+
+*Simplified, the classic interview answer, not Google's confirmed method. Based on Beebom and Republic World reports. Not affiliated with Google.*

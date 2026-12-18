@@ -1,0 +1,44 @@
+---
+title: "#105 · The photo is blurry first, then sharp"
+description: Feeds show a blurred preview made from a few bytes, then swap in the full photo. Progressive loading keeps the screen from looking empty on slow networks.
+reel: 105
+related:
+  - /sd/building-blocks/cdn
+  - /sd/case-studies/instagram
+  - /sd/fundamentals/latency-throughput
+instagram: https://www.instagram.com/reel/DhDCYbXN0te/
+---
+
+> **Ek line yaad rakho:** Khaali mat chhodo, pehle jhalak dikhao.
+
+## The problem
+A full photo takes time on a slow connection. An empty grey box in the meantime makes people scroll away.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    API["Feed response"] --> T["Tiny preview (a few bytes, e.g. BlurHash)"]
+    T --> B["Shown blurred, full size"]
+    API --> D["Full photo downloads from the CDN"]
+    D --> SW["Swap in when ready"]
+```
+
+1. **The feed response carries a tiny preview** of each photo, either a very small thumbnail or an encoded placeholder like BlurHash.
+2. **The app shows it stretched and blurred** at once, so the layout and colours are there.
+3. **The full photo downloads in the background** and replaces the blur when it arrives.
+
+## The interview answer
+- **Progressive loading / placeholders:** send something cheap first and refine it. Pair it with a CDN and lazy loading for photos below the screen.
+
+**Words to say:** placeholder, BlurHash / LQIP, progressive loading, perceived performance, lazy loading.
+
+## Follow-up questions
+
+**Why not just compress the photo more?**
+You still wait for the whole file. The placeholder appears with the feed data itself, so the wait looks shorter.
+
+**Which photos should load first?**
+The ones on screen, then the next few below. Cancel downloads for photos the user has scrolled past.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

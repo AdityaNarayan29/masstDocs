@@ -1,0 +1,44 @@
+---
+title: "#152 · The database is full. Where do the users go?"
+description: Moving live data to new shards without losing writes. Copy in the background, write to both old and new, check, then switch reads.
+reel: 152
+related:
+  - /sd/building-blocks/sharding
+  - /sd/building-blocks/consistent-hashing
+  - /sd/fundamentals/replication
+---
+
+> **Ek line yaad rakho:** Ghar badlo, par saamaan raaste mein na gire.
+
+## The problem
+Four databases are full and a fifth is added. A one-night bulk copy sounds simple, but the app keeps writing while the copy runs, and those new writes are missed.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    APP["App"] -- "write" --> OLD["Old shard"]
+    APP -- "same write" --> NEW["New shard"]
+    OLD -- "background copy" --> NEW
+    C["Compare / verify"] --> SW["Switch reads to new"]
+```
+
+1. **Start double writes:** every new write goes to both the old and the new shard.
+2. **Copy old data in the background** while the app keeps running.
+3. **Verify that both sides match**, then switch reads to the new shard, and finally stop writing to the old place.
+
+## The interview answer
+- **Resharding with double writes (dual write) + backfill + verify + cutover.** No downtime, and no write is lost during the move.
+- **The trade-off:** for a while, every write costs two, and you need a way to fix mismatches found during verification.
+
+**Words to say:** resharding, double write, backfill, shadow reads, cutover.
+
+## Follow-up questions
+
+**What if the write to the new shard fails?**
+Treat the old shard as the source of truth until cutover, and log failed new-side writes for a repair job.
+
+**How do you check that the data matches?**
+Compare row counts and checksums per range, and send a sample of reads to both sides (shadow reads) before the switch.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

@@ -1,0 +1,44 @@
+---
+title: "#168 · Crores of tickets, but the PNR is never the same?"
+description: Many servers create tickets at once, yet no two get the same number. Each server reserves a block of IDs once and hands them out locally.
+reel: 168
+related:
+  - /sd/building-blocks/sharding
+  - /sd/fundamentals/availability
+---
+
+> **Ek line yaad rakho:** Ek baar mein thok lo, phir aaraam se baanto.
+
+## The problem
+One central counter that adds +1 for every ticket gives unique numbers, but every booking waits in its line, and if it goes down, nobody can book.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Central counter"] -- "1–1000" --> S1["Server 1"]
+    C -- "1001–2000" --> S2["Server 2"]
+    S1 --> T1["Hands out 1, 2, 3… locally"]
+    S2 --> T2["Hands out 1001, 1002… locally"]
+    T1 -- "block used up" --> C
+```
+
+1. **Each server asks the counter for a whole block of IDs**, for example the next thousand.
+2. **It hands them out from memory**, with no network call per ticket.
+3. **When the block runs out, it asks for the next one.** If a server crashes, its unused numbers are skipped, so gaps can appear, but never duplicates.
+
+## The interview answer
+- **ID block allocation (hi/lo):** one round trip per block instead of per ID. Unique and fast, with gaps allowed.
+- **Compare with Snowflake IDs (see #106):** those need no counter at all but depend on clocks and machine IDs.
+
+**Words to say:** block allocation, hi/lo, unique IDs, gaps vs duplicates.
+
+## Follow-up questions
+
+**How big should a block be?**
+Big enough that servers rarely go back to the counter, small enough that a crash doesn't waste too many numbers.
+
+**What if the counter itself goes down?**
+Servers keep using their current blocks, so booking continues for a while. Replicate the counter so it can fail over.
+
+*Simplified, the classic interview answer, not IRCTC's confirmed design. Not affiliated with IRCTC.*

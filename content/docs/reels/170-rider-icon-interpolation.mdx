@@ -1,0 +1,42 @@
+---
+title: "#170 · How does the rider's icon move so smoothly?"
+description: The rider's phone sends a location only every few seconds, yet the icon glides along the road. The app fills the gaps with interpolation and dead reckoning.
+reel: 170
+related:
+  - /sd/case-studies/uber
+---
+
+> **Ek line yaad rakho:** Do pings, beech ki kahani app likhta hai.
+
+## The problem
+Sending GPS every second from every rider drains their battery and data, and on a weak network the pings arrive late anyway. Showing only the raw pings makes the icon jump.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P1["Ping 1"] --> I["App animates along the road"]
+    P2["Ping 2"] --> I
+    I -- "next ping late" --> D["Keep going at last speed (dead reckoning)"]
+    N["New ping"] --> C["Ease toward it, no jump"]
+```
+
+1. **Pings arrive every few seconds.** Between two pings, the app moves the icon smoothly along the road.
+2. **If the next ping is late,** the app keeps the icon moving at the last known speed and direction.
+3. **When a new ping arrives,** the icon eases toward it instead of jumping.
+
+## The interview answer
+- **Interpolation + dead reckoning:** send fewer location updates and let the client draw the motion in between.
+- **The trade-off:** the icon can be slightly ahead of or behind reality. Correct gently when real data arrives.
+
+**Words to say:** interpolation, dead reckoning, smoothing, map matching (see #133).
+
+## Follow-up questions
+
+**How do you keep the icon on the road?**
+Snap the interpolated points to the road network (map matching), so the icon doesn't cut through buildings.
+
+**How often should the rider's phone send pings?**
+Adapt it: more often when moving fast or near the customer, less often when stopped, to save battery (see #142).
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

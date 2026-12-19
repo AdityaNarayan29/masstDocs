@@ -1,0 +1,44 @@
+---
+title: "#149 · Why is a bank app's screenshot blank?"
+description: Banking apps mark their screens as secure, and the phone's operating system then refuses screenshots, screen recording and casting of that window.
+reel: 149
+related:
+  - /sd/security
+  - /sd/security/encryption
+instagram: https://www.instagram.com/reel/DhH0QIvhFFd/
+---
+
+> **Ek line yaad rakho:** App ne bola secure, phone ne maana.
+
+## The problem
+The screenshot button belongs to the phone, not to the app. So how can an app stop it? And why would the app's own code alone not be enough?
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["Bank app screen"] -- "marks window secure" --> OS["Phone OS (compositor)"]
+    S["Screenshot / screen record / cast"] --> OS
+    OS -- "secure window" --> X["Blank or black output"]
+    OS -- "normal window" --> OK["Normal image"]
+```
+
+1. **The app marks its window as secure** (on Android this is the `FLAG_SECURE` window flag).
+2. **The operating system draws every window**, so it knows which ones are marked.
+3. **Screenshots, recordings and casting get a blank area** for secure windows, while other apps still capture normally.
+
+## The interview answer
+- **Enforce at the layer that owns the resource:** the OS owns the screen, so the app declares a policy and the OS enforces it.
+- **The limit:** it stops software capture on the phone, not someone photographing the screen with another camera.
+
+**Words to say:** FLAG_SECURE, secure window, OS-level enforcement, defence in depth.
+
+## Follow-up questions
+
+**What else should a banking app do besides blocking screenshots?**
+Hide sensitive screens in the recent-apps preview, time out idle sessions, and never show full card or account numbers by default.
+
+**Can a rooted phone bypass it?**
+Yes, a compromised OS can ignore the flag. That's why apps also check device integrity and rely on server-side controls.
+
+*Simplified. Based on Android's documented secure window flag; each bank app's exact setup isn't public.*

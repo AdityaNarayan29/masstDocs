@@ -1,0 +1,43 @@
+---
+title: "#114 · You reach home, and the reminder rings"
+description: "Remind me when I get home" works without draining the battery. Geofencing: draw a circle once and let the phone's OS tell the app when you cross it.
+reel: 114
+related:
+  - /sd/case-studies/uber
+instagram: https://www.instagram.com/reel/DhFknJ4QdjY/
+---
+
+> **Ek line yaad rakho:** Baar baar mat poocho, daayra bana do.
+
+## The problem
+The obvious way is to check your GPS location every few seconds and compare it with home. That keeps the GPS on all day and the battery is gone by evening.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["App: circle around home"] --> OS["Phone OS geofence"]
+    OS -- "uses cell / Wi-Fi / GPS cheaply" --> M["Watches for crossing"]
+    M -- "you enter the circle" --> W["Wakes the app"]
+    W --> R["Reminder rings"]
+```
+
+1. **The app registers a geofence once:** a centre point and a radius.
+2. **The operating system watches for the crossing**, mostly with cheap signals like cell towers and Wi-Fi, and uses GPS only when needed.
+3. **When you enter (or leave) the circle, the OS wakes the app**, and the reminder fires.
+
+## The interview answer
+- **Geofencing:** turn "keep asking where I am" into "tell me when I cross this boundary". It is event-driven, not polling.
+- **The trade-off:** accuracy. Near the edge the trigger can be late or early by some distance, so pick a sensible radius.
+
+**Words to say:** geofence, event-driven vs polling, battery budget, enter/exit triggers.
+
+## Follow-up questions
+
+**Why not let the server track everyone's location?**
+That means sending location all day (privacy and battery). Keeping the check on the phone is cheaper and more private.
+
+**How many geofences can one app register?**
+Platforms cap the number per app, so register only the nearest few and refresh them as the user moves.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

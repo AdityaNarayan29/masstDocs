@@ -1,0 +1,53 @@
+---
+title: "#127 · Paying your credit card bill through ChatGPT? (11 Dec 2026)"
+description: CheQ launched CheQ MCP so users can see card bills and start payments from ChatGPT and Claude, with every payment approved by the user. The scoped, revocable access answer interviewers want.
+reel: 127
+related:
+  - /sd/security/authorization
+  - /sd/security/api-security
+  - /sd/security/authentication
+instagram: https://www.instagram.com/reel/DhDXMudu3qA/
+---
+
+> **Ek line yaad rakho:** AI ko kaam do, ghar ki chaabi nahi.
+
+## What happened
+- **CheQ announced CheQ MCP on 11 Dec 2026.** Existing users can view credit card bills and due dates, start bill payments, use CheQ rewards and track payment status through supported versions of ChatGPT and Claude ([Outlook Business](https://www.outlookbusiness.com/spotlight/news-wire/cheq-launches-mcp-integration-to-enable-financial-transactions-through-chatgpt-and-claude)).
+- **Every payment needs the user's approval.** The release says each payment "requires explicit review and authorisation from the consumer".
+- **What the AI never gets:** full card numbers, CVVs and UPI PINs. It sees bill amounts, due dates and masked card details. Users can disconnect at any time.
+- These are CheQ's own claims from its press release.
+
+## The problem
+An AI assistant that can pay bills is useful. An AI assistant holding your card number and PIN is dangerous. How do you give it the job without giving it the keys?
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["You"] --> AI["AI assistant"]
+    AI -- "scoped token: read bills, ask to pay" --> T["CheQ tools (MCP)"]
+    T --> A["Approval screen"]
+    U -- "approve" --> A
+    A --> P["Payment"]
+    U -. "disconnect = token revoked" .-> T
+```
+
+1. **The assistant gets a limited token**, not your card details. It can only call the tools it was given.
+2. **Anything that moves money stops at an approval step** that you confirm yourself.
+3. **You can revoke the token** at any time, and the assistant loses access.
+
+## The interview answer
+- **Least privilege + scoped, revocable access:** give a third party only the permissions it needs, for a limited time, and keep a human approval step for risky actions.
+- **The trade-off:** more prompts for the user, but a leaked token can't empty an account.
+
+**Words to say:** scoped token, least privilege, OAuth scopes, human in the loop, revocation.
+
+## Follow-up questions
+
+**How would the user approve a payment safely?**
+Show the approval in CheQ's own app or page, not inside the AI chat, so the assistant can't fake the confirmation.
+
+**What if the assistant is tricked by a malicious prompt?**
+The token's scope limits the damage: it can read bills and request payments, but every payment still needs your approval.
+
+*The release doesn't say how authorisation works or mention tokens. Scoped tokens are the classic interview answer. Not financial advice. Not affiliated with CheQ, OpenAI or Anthropic.*

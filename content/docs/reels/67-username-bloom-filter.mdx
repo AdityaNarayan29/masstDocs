@@ -1,0 +1,44 @@
+---
+title: "#67 · You type a username and it says \"taken\" instantly"
+description: Checking crores of usernames on every key press is too slow for a database. A Bloom filter answers "definitely free" or "maybe taken" from memory.
+reel: 67
+related:
+  - /sd/building-blocks/bloom-filters
+  - /sd/building-blocks/cache-strategies
+instagram: https://www.instagram.com/reel/DhHlXSGBRrD/
+---
+
+> **Ek line yaad rakho:** Na matlab pakka na, haan matlab shayad haan.
+
+## The problem
+The sign-up screen checks the name while you type. Sending every key press to the user database means a huge number of lookups, most of them for names nobody has.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["Typed name"] --> H["k hash functions"]
+    H --> B["Bit array in memory"]
+    B -- "any bit is 0" --> F["Definitely free"]
+    B -- "all bits are 1" --> D["Maybe taken → check the database"]
+```
+
+1. **Every existing username is hashed a few times**, and those bit positions are set to 1.
+2. **To check a name, hash it the same way.** If any of its bits is 0, the name was never added: it's free for sure.
+3. **If all bits are 1, it's probably taken**, and only then does the app ask the real database.
+
+## The interview answer
+- **Bloom filter:** a compact, in-memory set that can say "definitely not present" or "maybe present". No false negatives, a small rate of false positives.
+- **The trade-off:** you can't delete easily, and the false-positive rate grows as it fills, so size it for the expected number of items.
+
+**Words to say:** Bloom filter, false positive, no false negatives, bit array, hash functions.
+
+## Follow-up questions
+
+**How do you handle deleted usernames?**
+A plain Bloom filter can't remove items. Use a counting Bloom filter, or rebuild the filter periodically.
+
+**What happens on a false positive?**
+The database check says the name is free, so the user gets it. The only cost is one extra lookup.
+
+*Simplified, the classic interview answer, not Instagram's confirmed design. Not affiliated with Instagram.*

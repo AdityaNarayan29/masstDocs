@@ -1,0 +1,44 @@
+---
+title: "#116 · You add one server, and the whole cache is gone?"
+description: With "key mod N", adding one cache server moves almost every key. Consistent hashing moves only the keys next to the new server.
+reel: 116
+related:
+  - /sd/building-blocks/consistent-hashing
+  - /sd/building-blocks/sharding
+  - /sd/building-blocks/cache-strategies
+instagram: https://www.instagram.com/reel/DhGFUdvg0s6/
+---
+
+> **Ek line yaad rakho:** Sab mat hilao, sirf pados badlo.
+
+## The problem
+A common way to pick a cache server is `hash(key) mod N`. Add one server and N changes, so almost every key now maps to a different server. The cache is effectively empty, and every request falls through to the database at once.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    K["hash(key)"] --> R["Point on a ring"]
+    R -- "walk clockwise" --> S["First server you meet owns it"]
+    N["New server joins"] --> M["Takes only the keys just before it"]
+```
+
+1. **Servers and keys are placed on the same ring** by hashing.
+2. **A key belongs to the next server clockwise.**
+3. **A new server only takes over the keys between it and its neighbour.** Every other key stays where it was.
+
+## The interview answer
+- **Consistent hashing:** adding or removing a server moves only a small share of the keys instead of nearly all of them.
+- **Virtual nodes:** give each server many points on the ring so the load is spread evenly.
+
+**Words to say:** consistent hashing, hash ring, virtual nodes, rebalancing.
+
+## Follow-up questions
+
+**Why do we need virtual nodes?**
+With one point per server, the gaps on the ring are uneven, so one server can own a much bigger slice. Many points per server smooth that out.
+
+**What happens when a server dies?**
+Its keys move to the next server on the ring. Those keys miss once and are then cached again, while the rest of the cache is untouched.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

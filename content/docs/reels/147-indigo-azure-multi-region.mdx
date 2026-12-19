@@ -1,0 +1,50 @@
+---
+title: "#147 · A cloud outage, and flights cancelled? (13–14 Dec 2026)"
+description: A Microsoft Azure storage outage hit IndiGo's systems and more than 250 flights were cancelled. Why one region is a single point of failure, and the multi-region failover answer interviewers want.
+reel: 147
+related:
+  - /sd/fundamentals/failover
+  - /sd/fundamentals/availability
+  - /sd/fundamentals/replication
+---
+
+> **Ek line yaad rakho:** Ek region gire, toh doosra sambhale.
+
+## What happened
+- **IndiGo cancelled more than 250 flights** scheduled for Monday, 14 Dec 2026, amid a global Microsoft service outage ([CNBC, 14 Dec 2026](https://www.cnbc.com/2026/12/14/india-indigo-flights-cancelled-microsoft-outage.html)).
+- **The Ministry of Civil Aviation** said a disruption to Microsoft's Azure cloud services had affected IndiGo's systems.
+- **Microsoft:** "This is not a cyberattack and customer data is not at risk of being lost."
+- **Azure's status history** lists Azure Storage issues across multiple regions from about 17:20 UTC on 13 Dec to 04:30 UTC on 14 Dec 2026 ([Azure status history](https://azure.status.microsoft/en-us/status/history/)).
+
+## The problem
+The planes and pilots were ready. The software that runs check-in, crew and schedules depended on cloud storage that stopped answering. If everything lives in one region, one bad night there stops everything.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["Airport counters + app"] --> GW["Gateway with health checks"]
+    GW --> A["Region A"]
+    GW -. "A fails" .-> B["Region B"]
+    A <-- "data copy" --> B
+```
+
+1. **Run the system in two regions**, with data copied between them all the time.
+2. **A gateway checks the health of each region** every few seconds.
+3. **When region A stops answering, traffic moves to region B**, which already has the data.
+
+## The interview answer
+- **Multi-region failover:** no single region is allowed to be the only place a critical system can run.
+- **The trade-off:** a second region costs money, and copying data across regions adds lag. Decide how much data you can afford to lose (RPO) and how fast you must recover (RTO).
+
+**Words to say:** multi-region, failover, health checks, RPO / RTO, active-passive vs active-active.
+
+## Follow-up questions
+
+**Active-active or active-passive?**
+Active-passive is simpler: B waits and takes over. Active-active serves traffic from both all the time, so failover is faster, but writes need conflict handling.
+
+**What if the cloud provider's shared service fails in every region?**
+Then multi-region inside one provider isn't enough. Keep a minimal fallback (for example, offline check-in lists) or a second provider for the most critical path.
+
+*IndiGo's architecture isn't public. The design shown is simplified, the classic interview answer. Not affiliated with IndiGo or Microsoft.*

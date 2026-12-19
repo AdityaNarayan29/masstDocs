@@ -1,0 +1,51 @@
+---
+title: "#137 · WhatsApp's SIM rule changed again? (12 Dec 2026)"
+description: The telecom department says messaging apps must create new accounts only with SIM binding from 1 Jan 2027, while existing accounts move over step by step. The phased-migration answer interviewers want.
+reel: 137
+related:
+  - /sd/security/authentication
+  - /sd/security
+instagram: https://www.instagram.com/reel/DhFwpz1Qe0-/
+---
+
+> **Ek line yaad rakho:** Naye pe rule turant, purane pe dheere dheere.
+
+## What happened
+- **From 1 Jan 2027, new accounts need SIM binding.** The Department of Telecommunications said messaging apps such as WhatsApp, Telegram and Signal must create new user accounts only with SIM binding ([Inc42](https://inc42.com/buzz/enforce-sim-binding-for-new-accounts-by-jan-1-govt-to-messaging-apps/), [Digit](https://www.digit.in/news/general/whatsapp-telegram-and-signal-to-mandate-sim-binding-for-new-accounts-from-jan-1-here-is-what-users-should-know.html)).
+- **Existing accounts (as of 31 Dec 2026) get a graded approach:** automated verification, in-app guidance and online help first, then phased restrictions. Accounts that never comply may eventually be logged out.
+- **No cutoff date** for existing accounts has been set yet.
+- Earlier, on 10 Dec, the government had said apps no longer had to stop working the moment the SIM is removed.
+
+## The problem
+Crores of accounts already exist. Switching all of them to a strict rule on one day would lock out people who simply haven't verified yet, and flood support.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    N["New sign-up"] --> S["SIM check: strict from day one"]
+    O["Existing account"] --> V["Automated check"]
+    V --> G["In-app guidance"]
+    G --> R["Limited features"]
+    R --> L["Logout if still not verified"]
+```
+
+1. **New accounts follow the new rule immediately**, because there's nothing to migrate.
+2. **Old accounts move through a ladder:** check silently, remind, restrict a little, and only at the end log out.
+3. **Each step is measured** before the next one starts.
+
+## The interview answer
+- **Phased migration:** apply a new rule to new data at once, and move old data in stages with checkpoints.
+- **The trade-off:** two code paths live side by side for a while. Plan when the old path is removed.
+
+**Words to say:** phased migration, graded rollout, backward compatibility, grace period.
+
+## Follow-up questions
+
+**How would you roll it out without breaking support?**
+Start with a small percentage of existing users, watch failure and support-ticket rates, then widen, the same way you'd do a staged feature rollout (see #102).
+
+**What about WhatsApp Web and desktop?**
+Reports say linked devices can keep working once they are linked to the SIM-registered phone. The phone stays the anchor of trust.
+
+*How each app will implement this isn't public. The ladder is DoT's; the "phased migration" framing is the classic interview answer. Not affiliated with any messaging app or DoT.*

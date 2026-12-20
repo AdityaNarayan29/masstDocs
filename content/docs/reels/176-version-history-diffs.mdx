@@ -1,0 +1,44 @@
+---
+title: "#176 · Deleted everything by mistake, and the old version came back?"
+description: Version history doesn't save a full copy every minute. It keeps occasional snapshots plus the small changes in between, and rebuilds any old version from them.
+reel: 176
+related:
+  - /sd/case-studies/google-docs
+  - /sd/design-patterns/event-sourcing
+  - /sd/case-studies/google-drive
+---
+
+> **Ek line yaad rakho:** Poori kitaab nahi, bas badle hue panne.
+
+## The problem
+Saving a full copy of a 100-page file on every save means a thousand saves cost a thousand full copies. Storage would explode.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S1["Snapshot (full copy)"] --> D1["Diff: line added"]
+    D1 --> D2["Diff: line removed"]
+    D2 --> S2["Next snapshot"]
+    S1 -. "rebuild old version" .-> V["Snapshot + diffs up to that time"]
+```
+
+1. **Every so often, store a full snapshot** of the document.
+2. **Between snapshots, store only the changes (diffs):** which lines were added, which were removed.
+3. **To restore an old version,** take the nearest earlier snapshot and apply the changes up to that time, one by one.
+
+## The interview answer
+- **Snapshots + diffs (deltas):** small storage, and any version can still be rebuilt.
+- **The trade-off:** rebuilding needs replaying diffs, so take snapshots often enough that a restore never replays too many.
+
+**Words to say:** snapshots, diffs / deltas, version history, event sourcing, compaction.
+
+## Follow-up questions
+
+**How often should you take a snapshot?**
+Balance storage against restore speed: for example, after every N changes or when the diffs since the last snapshot grow large.
+
+**How is this different from soft delete (#124)?**
+Soft delete hides a whole item and can bring it back. Version history keeps every state of the item over time.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

@@ -1,0 +1,46 @@
+---
+title: "#174 · App closed, so how did the message arrive?"
+description: Every app is closed, yet notifications arrive instantly. App servers hand messages to the platform push service (FCM on Android, APNs on iPhone), which keeps one connection to the phone.
+reel: 174
+related:
+  - /sd/case-studies/notification-system
+  - /sd/communication/websockets
+---
+
+> **Ek line yaad rakho:** Bees darwaze nahi, ek khidki kaafi hai.
+
+## The problem
+If every app kept polling its own server ("anything new?"), twenty apps would mean twenty connections and the battery would be gone by evening.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A1["Chat app server"] --> PS["Push service (FCM / APNs)"]
+    A2["Bank app server"] --> PS
+    A3["Food app server"] --> PS
+    PS -- "one open connection" --> PH["Phone OS"]
+    PH --> APP["Wakes the right app"]
+```
+
+1. **The app's server doesn't send to the phone directly.** It sends the message to the platform push service.
+2. **The push service keeps one connection to the phone** and delivers messages for all apps over it.
+3. **The phone's system wakes the right app** or shows the notification.
+
+Firebase's FCM architecture doc: "The app server sends messages to the client app"; the FCM backend "sends it to the platform specific transport layer", which includes "Apple Push Notification service (APNs) for Apple devices" ([Firebase docs](https://firebase.google.com/docs/cloud-messaging/fcm-architecture)).
+
+## The interview answer
+- **Push via a shared connection:** one long-lived connection per phone, shared by all apps, instead of each app polling.
+- **The trade-off:** delivery depends on the platform service and can be delayed or dropped, so important data should be fetched by the app when it opens.
+
+**Words to say:** push notifications, FCM / APNs, device token, long-lived connection, polling vs push.
+
+## Follow-up questions
+
+**What is a device token?**
+An address the push service gives to an app on a phone. The app sends it to its server, and the server uses it to target that phone.
+
+**Should a push contain the full message?**
+Often only a small payload or a "new data" signal. The app then fetches the details securely when it opens.
+
+*The single shared connection is the simplified, classic interview answer. Not affiliated with Google or Apple.*

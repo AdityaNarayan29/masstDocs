@@ -1,0 +1,46 @@
+---
+title: "#171 · Money debited, and the SMS came instantly?"
+description: You swipe your card and the "debited" SMS arrives at once, yet the bank never waits for the SMS. The payment drops a small event in a queue, and a separate worker sends the message and retries.
+reel: 171
+related:
+  - /sd/building-blocks/message-queues
+  - /sd/case-studies/notification-system
+  - /sd/design-patterns/retry
+---
+
+> **Ek line yaad rakho:** Paisa pehle chalta hai, khabar peeche peeche.
+
+## The problem
+A bank's core system handles a huge number of transactions. If the payment code also had to call the SMS gateway and wait, a slow gateway would slow down or stall every payment.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Payment done"] --> Q["Event queue"]
+    P --> OK["Payment finishes"]
+    Q --> W["SMS worker"]
+    W --> G["SMS gateway"]
+    G -. "down" .-> W
+    W -- "retry later" --> G
+```
+
+1. **The payment completes and drops one small event** ("account X debited, amount Y") into a queue. The payment is done.
+2. **A separate SMS worker picks up the event** and sends the message through the SMS gateway.
+3. **If the gateway is down,** the event stays safely in the queue and the worker retries.
+
+## The interview answer
+- **Event queue (asynchronous notification):** keep slow side work out of the critical path. The payment never waits for the SMS.
+- **The trade-off:** the SMS can arrive a little late during trouble, and a retry can cause a duplicate SMS unless the worker deduplicates.
+
+**Words to say:** message queue, async processing, producer / consumer, retry with backoff, at-least-once delivery.
+
+## Follow-up questions
+
+**How do you avoid sending the same SMS twice after a retry?**
+Give each event an ID and have the worker record which IDs it has already sent (deduplication).
+
+**What if the queue itself goes down?**
+Use a replicated queue, or write the event to the same database transaction as the payment and publish it later (the outbox pattern).
+
+*Simplified, the classic interview answer, not any bank's confirmed design.*

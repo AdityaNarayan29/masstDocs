@@ -1,0 +1,47 @@
+---
+title: "#179 · A thousand people in the group, how does one message reach all?"
+description: Your phone sends a group message once. The server copies it into every member's inbox queue (fan-out on write), and huge channels flip to fan-out on read.
+reel: 179
+related:
+  - /sd/case-studies/whatsapp
+  - /sd/case-studies/news-feed
+  - /sd/building-blocks/message-queues
+---
+
+> **Ek line yaad rakho:** Ek baar bolo, server sabko sunaye.
+
+## The problem
+If the sender's phone sent a thousand copies itself, it would burn the sender's data, and a network drop halfway would leave half the group without the message.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Sender's phone"] -- "sends once" --> S["Server"]
+    S --> Q1["Member 1 inbox"]
+    S --> Q2["Member 2 inbox"]
+    S --> Q3["Member 3 inbox"]
+    Q1 -- "online: push now" --> M1["Phone 1"]
+    Q3 -- "offline: waits" --> M3["Phone 3 later"]
+```
+
+1. **The phone sends the message once** to the server.
+2. **The server puts a copy in every member's inbox queue** (fan-out on write).
+3. **Online members get a push at once.** Offline members' copies wait in their queue.
+4. **For very large channels,** the server keeps one shared log and readers pull from it (fan-out on read).
+
+## The interview answer
+- **Server-side fan-out:** the server does the copying, so the sender does one cheap send and delivery survives network drops.
+- **The trade-off:** fan-out on write costs one write per member, which is too much for huge channels, so they use fan-out on read.
+
+**Words to say:** fan-out on write, fan-out on read, inbox queue, push, hybrid fan-out.
+
+## Follow-up questions
+
+**When would you switch from write to read fan-out?**
+When the number of readers is so large that writing a copy for each is slower and costlier than letting readers pull from one log.
+
+**How do offline members get the message in the right order?**
+Each message gets a sequence number in the group, and the phone sorts by it (see #103).
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

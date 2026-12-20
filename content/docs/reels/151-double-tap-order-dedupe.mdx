@@ -1,0 +1,46 @@
+---
+title: "#151 · Tapped \"Place Order\" twice, got one order?"
+description: A slow network made you tap twice, yet only one order was created. The app sends a unique order token, and the server returns the existing order for a repeat.
+reel: 151
+related:
+  - /sd/design-patterns/idempotency
+  - /sd/design-patterns/retry
+  - /sd/lld/case-studies/online-shopping-cart
+---
+
+> **Ek line yaad rakho:** Kitni baar bhi dabao, order ek hi.
+
+## The problem
+Disabling the button after one tap isn't enough. The network itself can resend a request (timeouts, retries), and the button can't stop that.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Checkout opens: app makes token T"] --> R1["Request 1 with T"]
+    C --> R2["Request 2 with T"]
+    R1 --> S{"Seen T before?"}
+    R2 --> S
+    S -- "no" --> N["Create order, remember T"]
+    S -- "yes" --> O["Return the same order"]
+```
+
+1. **When checkout opens,** the app creates a unique order token and sends it with every attempt.
+2. **The server checks whether it has seen that token.** If it's new, it creates the order and stores the token.
+3. **If the token was already seen,** it returns the existing order instead of creating a new one.
+
+## The interview answer
+- **Server-side deduplication with a client token:** the server, not the button, decides whether a request is a repeat.
+- **The trade-off:** you must store tokens for a while and handle two copies arriving at the same moment (use a unique constraint or an atomic insert).
+
+**Words to say:** deduplication, idempotency key, unique constraint, safe retries.
+
+## Follow-up questions
+
+**What if both requests arrive at exactly the same time?**
+Make "store token" an atomic insert with a unique constraint. One insert wins, the other sees the conflict and returns the winner's order.
+
+**How long should tokens be kept?**
+Long enough to cover retries (minutes to a day), then expire them to keep storage small.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

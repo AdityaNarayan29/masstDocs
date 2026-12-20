@@ -1,0 +1,44 @@
+---
+title: "#173 · \"Typing…\" showed, vanished, and no message?"
+description: The typing indicator is a light signal the server just passes along. It is never saved or retried, and it disappears when the refreshes stop.
+reel: 173
+related:
+  - /sd/case-studies/whatsapp
+  - /sd/communication/websockets
+  - /sd/building-blocks/heartbeat
+---
+
+> **Ek line yaad rakho:** Har baat yaad rakhni zaroori nahi hoti.
+
+## The problem
+Saving "typing" like a real message would mean a database write on every key press, for every chat, for every user: a huge amount of data nobody needs a minute later.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["Your friend types"] -- "typing signal" --> S["Server relays it"]
+    S --> B["Your phone shows Typing…"]
+    A -- "resend every few seconds" --> S
+    B -- "no signal for a while" --> X["Typing… disappears"]
+```
+
+1. **While your friend types,** their phone sends a small "typing" signal. The server just forwards it, with no save and no retry.
+2. **The phone repeats the signal every few seconds** while typing continues.
+3. **If the signals stop,** your phone hides the indicator after a short timeout, even if no message was sent.
+
+## The interview answer
+- **Ephemeral events:** some signals are fire-and-forget. If one is lost, nothing bad happens, so don't pay for storage or delivery guarantees.
+- **The trade-off:** the indicator can be briefly wrong (shows typing after they stopped, or misses a short burst). That's acceptable for this feature.
+
+**Words to say:** ephemeral events, fire-and-forget, timeout / TTL, presence (see #120), best-effort delivery.
+
+## Follow-up questions
+
+**Which signals need guarantees and which don't?**
+Messages and payments need storage and retries. Typing, presence and "recording audio" are best-effort and can be dropped.
+
+**How do you stop typing signals from flooding the server?**
+Throttle on the phone: send at most one signal every few seconds, not one per key press.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

@@ -1,0 +1,46 @@
+---
+title: "#184 · Lakhs of products, search in a blink?"
+description: A shop's search doesn't read every product. It keeps, for each word, a ready list of products containing it, and intersects a few short lists.
+reel: 184
+related:
+  - /sd/building-blocks/indexing
+  - /sd/case-studies/typeahead
+  - /sd/case-studies/amazon
+---
+
+> **Ek line yaad rakho:** Poori dukaan mat chhaano, index se seedha shelf.
+
+## The problem
+Checking every product's name for "red shoes" means reading lakhs of rows on every search, and on a sale day everything slows down.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    Q["Search: red shoes"] --> R["List for 'red'"]
+    Q --> S["List for 'shoes'"]
+    R --> I["Common products"]
+    S --> I
+    I --> RANK["Rank"]
+    RANK --> RES["Results"]
+```
+
+1. **Ahead of time, build an inverted index:** for every word, the list of products that contain it (like the index at the back of a book).
+2. **A search picks up the list for each word** and keeps only the products common to all of them.
+3. **Rank the matches** and show the results.
+
+## The interview answer
+- **Inverted index:** word → posting list of product IDs; intersect, then rank.
+- **The trade-off:** the index must be updated when products change, and it takes extra storage.
+
+**Words to say:** inverted index, posting lists, intersection, ranking, tokenisation.
+
+## Follow-up questions
+
+**How do you handle typos?**
+Add fuzzy matching with edit distance (see #111), or index common misspellings.
+
+**How do new products show up in search quickly?**
+Update the index in small batches or near real time, and merge the small index segments in the background.
+
+*Simplified, the classic interview answer, not any shopping app's confirmed design.*

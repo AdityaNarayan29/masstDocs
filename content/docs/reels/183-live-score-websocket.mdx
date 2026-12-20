@@ -1,0 +1,45 @@
+---
+title: "#183 · Didn't refresh, but the score changed by itself?"
+description: Instead of millions of phones asking every second, each phone keeps one WebSocket connection open and the server pushes a small update the moment the score changes.
+reel: 183
+related:
+  - /sd/communication/websockets
+  - /sd/communication/sse
+  - /sd/building-blocks/pub-sub
+---
+
+> **Ek line yaad rakho:** Baar baar mat poocho, badle toh bata dega.
+
+## The problem
+If every phone asked the server every second whether the score changed, millions of requests would mostly get the answer "nothing changed".
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    PH1["Phone 1"] <-- "open WebSocket" --> S["Score server"]
+    PH2["Phone 2"] <-- "open WebSocket" --> S
+    B["Ball bowled, score changes"] --> S
+    S -- "push update" --> PH1
+    S -- "push update" --> PH2
+```
+
+1. **The phone opens one connection that stays open** (WebSocket, RFC 6455: full-duplex over a single TCP connection).
+2. **When the score changes,** the server pushes one small update down every open connection.
+3. **No wasted questions:** messages flow only when something changes.
+
+## The interview answer
+- **WebSocket push vs polling:** keep a connection open so the server can send updates without a request.
+- **The trade-off:** millions of open connections need servers built for it, plus reconnection handling when phones switch networks.
+
+**Words to say:** WebSocket, polling vs push, long-lived connections, fan-out, reconnect with backoff.
+
+## Follow-up questions
+
+**When is Server-Sent Events (SSE) enough?**
+When updates only flow from server to phone, like a score. SSE is simpler and works over plain HTTP.
+
+**How do you push one update to millions of connections fast?**
+Spread connections over many servers and publish each update through pub/sub so every server sends it to its own connections.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

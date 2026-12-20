@@ -1,0 +1,52 @@
+---
+title: "#117 · Did all my old ChatGPT chats vanish? (10 Dec 2026)"
+description: For about an hour, ChatGPT users couldn't see their chat history on the web. The chats came back. Why "can't see it" is different from "it's gone", and the durability vs availability answer.
+reel: 117
+related:
+  - /sd/fundamentals/availability
+  - /sd/fundamentals/replication
+  - /sd/fundamentals/failover
+instagram: https://www.instagram.com/reel/Dg0AFVSipeY/
+---
+
+> **Ek line yaad rakho:** Data safe rakhna alag, dikhana alag.
+
+## What happened
+- **On Thursday, 10 Dec 2026, from about 2:15 PM IST,** users reported that ChatGPT's chat history and Projects weren't showing on the web. Some saw "You don't have access to this conversation" (BestMediaInfo, 10 Dec 2026).
+- **Several users found the mobile app still working** (BestMediaInfo; Eastern Eye).
+- **OpenAI's status page marked it resolved at about 4:10 PM IST:** "The issue affecting ChatGPT and Codex Web is resolved" (Business Upturn, 10 Dec 2026; Hespress).
+- **No cause was given.** There was no sign that conversations were deleted, and users got their chats back.
+
+## The problem
+To a user, "my chats are not showing" feels exactly like "my chats are deleted". They are two different failures. One is about whether data still exists. The other is whether you can reach it right now.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["You open ChatGPT"] --> R["Read path: servers that fetch and show chats"]
+    R --> S1["Copy 1"]
+    R --> S2["Copy 2"]
+    R --> S3["Copy 3"]
+    R -. "read path breaks" .-> X["Chats not visible"]
+```
+
+1. **Durability:** every chat is written to several copies, so losing one machine doesn't lose the data.
+2. **Availability:** a separate path of servers reads those copies and shows them to you.
+3. **If the read path breaks but the copies are fine,** the chats come back as soon as the path is fixed.
+
+## The interview answer
+- **Durability vs availability:** durability means the data survives; availability means you can use it right now. A system can be durable and unavailable at the same time.
+- **The trade-off:** more copies make data safer but writes slower and costlier. A separate read path can fail on its own, so monitor it separately.
+
+**Words to say:** durability, availability, replication, read path vs write path, graceful degradation.
+
+## Follow-up questions
+
+**How would you show users that their data is safe during such an outage?**
+Show a clear status message ("history is temporarily unavailable, nothing is deleted") and a public status page, instead of an empty list.
+
+**Could the app serve old chats from a cache when the main read path is down?**
+Yes. A read-only fallback (a cache or a replica in another region) can show recent chats in a degraded mode.
+
+*OpenAI's internals aren't public. The design shown is simplified, the classic interview answer. Not affiliated with OpenAI.*

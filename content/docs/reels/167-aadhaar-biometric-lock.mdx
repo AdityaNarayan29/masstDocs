@@ -1,0 +1,47 @@
+---
+title: "#167 · Locked Aadhaar, and the fingerprint fails too? (16 Dec 2026)"
+description: The Aadhaar App crossed 8.5 crore downloads and 5.6 crore biometric lock/unlock transactions. Why a lock works on every machine at once, and the "flag on the central server" answer.
+reel: 167
+related:
+  - /sd/security/authentication
+  - /sd/security/authorization
+---
+
+> **Ek line yaad rakho:** Taala machine pe nahi, chaabi server ke paas.
+
+## What happened
+- **Akashvani News, 16 Dec 2026:** the Aadhaar App has 8.5 crore downloads, and it "has also recorded over 5.6 crore biometric lock and unlock transactions" (UIDAI / MeitY figures; also reported by Indian Television and IBEF on 17 Dec 2026).
+- **UIDAI's Authentication FAQ:** with biometrics locked, the holder "will not be able to use Biometrics (fingerprints/iris/Face) for authentication". A temporary unlock "is valid for a limited duration (generally 15 minutes)", after which biometrics are locked again automatically. Biometric locking does not affect OTP-based authentication.
+
+## The problem
+Fingerprint machines are everywhere, and some are offline at any moment. If the lock had to be pushed to every machine, a single missed machine would stay open.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    M["Fingerprint machine"] -- "sends the scan" --> S["Central authentication server"]
+    S --> F{"Lock flag set?"}
+    F -- "yes" --> X["Refuse before matching"]
+    F -- "no" --> MATCH["Match the fingerprint"]
+```
+
+1. **The machine only captures the scan and sends it.** It doesn't decide.
+2. **The central server checks the lock flag first.** If it's locked, it refuses before any matching.
+3. **A temporary unlock is a timed window** that closes by itself. The OTP path keeps working.
+
+## The interview answer
+- **Server-side lock flag:** enforce the decision in one central place, so every machine obeys it at once without being told.
+- **The trade-off:** every check needs the central server to be reachable. That is fine here because authentication is online anyway.
+
+**Words to say:** server-side enforcement, lock flag, temporary unlock with expiry (TTL), fail closed.
+
+## Follow-up questions
+
+**Why not cache the lock status on the machines?**
+A cached "unlocked" status could let a locked fingerprint through. For security checks, the central answer wins.
+
+**How does the temporary unlock re-lock itself?**
+Store an expiry time with the unlock. Every check compares it with the current time, so no job has to run to lock it again.
+
+*UIDAI's internal design isn't public. The design shown is simplified, the classic interview answer. Not affiliated with UIDAI.*

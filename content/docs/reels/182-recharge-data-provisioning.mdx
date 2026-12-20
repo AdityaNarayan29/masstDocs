@@ -1,0 +1,45 @@
+---
+title: "#182 · Recharged, and data started at once?"
+description: A successful recharge emits an event that goes straight to the network's policy server, which updates your plan so the next data request is allowed.
+reel: 182
+related:
+  - /sd/building-blocks/message-queues
+  - /sd/building-blocks/pub-sub
+  - /sd/design-patterns/event-sourcing
+---
+
+> **Ek line yaad rakho:** Paisa gaya, event chala, internet aaya.
+
+## The problem
+If recharges were sent to the network once a night as one big list, people would sit without internet until morning and flood customer care.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    PAY["Payment succeeds"] --> E["Event"]
+    E --> POL["Policy server: your plan"]
+    POL --> NET["Network rules updated"]
+    PH["Phone's next request"] --> NET
+    NET --> OK["Data allowed"]
+```
+
+1. **The payment succeeds and emits an event** right away.
+2. **The event reaches the network's policy server,** which stores your plan and writes the new one.
+3. **On your phone's next request,** the network sees the new rule and lets the data through.
+
+## The interview answer
+- **Event-driven provisioning:** react to each payment as it happens, instead of batching updates.
+- **The trade-off:** you need reliable event delivery and retries; a lost event means a paid user without service, so reconcile payments against plans regularly.
+
+**Words to say:** event-driven, provisioning, policy server (3GPP calls it PCRF / PCF), reconciliation.
+
+## Follow-up questions
+
+**What if the event is lost?**
+Retry from a durable queue, and run a periodic reconciliation that compares payments with active plans.
+
+**How do you avoid giving the plan twice if the event repeats?**
+Give each payment an ID and apply it only once (deduplication / idempotency).
+
+*Simplified, the classic interview answer, not any operator's confirmed design.*

@@ -1,0 +1,44 @@
+---
+title: "#181 · Storage full, but the photos still show?"
+description: After a backup the phone frees space, yet the gallery still shows every photo. The phone keeps small thumbnails; the originals live in the cloud on fast or cheap storage tiers.
+reel: 181
+related:
+  - /sd/case-studies/google-drive
+  - /sd/building-blocks/cdn
+  - /sd/building-blocks/cache-strategies
+---
+
+> **Ek line yaad rakho:** Jo roz chahiye paas, baaki godown mein.
+
+## The problem
+Keeping every photo on fast storage is expensive, and photos from years ago are rarely opened. Keeping everything on the phone fills it up.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    PH["Phone: thumbnails only"] --> C["Cloud"]
+    C --> HOT["Fast storage: new / popular photos"]
+    C --> COLD["Cheap cold storage: old photos"]
+    PH -- "tap a photo" --> C
+```
+
+1. **The phone keeps only small thumbnails,** so the gallery fills instantly.
+2. **The originals live in the cloud:** new and often-opened photos on fast storage, old ones on cheap cold storage.
+3. **When you open a photo,** the original is fetched from the cloud.
+
+## The interview answer
+- **Tiered storage (hot / cold):** match storage cost to how often data is used, and keep a tiny local preview.
+- **The trade-off:** opening an old photo from cold storage can be slower. Move photos between tiers based on access.
+
+**Words to say:** tiered storage, hot / warm / cold, thumbnails, lifecycle policies, on-demand fetch.
+
+## Follow-up questions
+
+**How do you decide when a photo moves to cold storage?**
+Use access patterns: for example, not opened for a long time moves it down; being opened again moves it up.
+
+**What if the user opens a photo with no internet?**
+Show the thumbnail and fetch the original when back online, or let users pin favourites to keep the full file on the phone.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

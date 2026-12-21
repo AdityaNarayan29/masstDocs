@@ -1,0 +1,49 @@
+---
+title: "#187 · The AI bot on WhatsApp suddenly went quiet? (18 Dec 2026)"
+description: WhatsApp has started blocking general-purpose AI assistants on its Business API, and India's IT minister says the government will talk to Meta. How a platform controls who can do what on an API.
+reel: 187
+related:
+  - /sd/architecture/api-gateway
+  - /sd/security/api-security
+  - /sd/security/authorization
+  - /sd/case-studies/whatsapp
+---
+
+> **Ek line yaad rakho:** Darwaza ek hi hai, par chaabi sabki alag.
+
+## What happened
+- **Meta "has begun enforcing restrictions on rival general-purpose AI assistants, including Instinct and Twin, from using WhatsApp's Business API in several markets"** ([Inc42, 18 Dec 2026](https://inc42.com/buzz/meta-muse-meta-faces-govt-scrutiny-over-whatsapp-ai-restrictions/)).
+- **The rule:** they are barred "when AI is the primary service being provided". Businesses can still use AI for customer support.
+- **18 Dec 2026:** IT minister Ashwini Vaishnaw said, via PTI: "We will call Meta to discuss why they have come up with a restrictive policy."
+- How Meta enforces this is not public. The design below is the classic interview answer.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    B["Business app with API key"] --> G["API gateway"]
+    G --> K["Look up key and its policy"]
+    K --> D{"Allowed use?"}
+    D -- "No" --> R["Refused at the gate"]
+    D -- "Yes" --> S["Messaging system"]
+```
+
+1. **Every business gets an API key.** The key is tied to what the business is approved to do.
+2. **Every request goes through one gateway.** It reads the key and checks the request against that key's policy.
+3. **Not allowed means refused at the gate.** Nothing reaches the system behind it.
+
+## The interview answer
+- **API gateway + per-client policy:** authenticate the key, authorize the action against the client's approved use, then route. Rate limits live at the same gate.
+- **Why not read every message?** Crores of messages a day would be slow to inspect, and it raises privacy questions. Checking the key and its policy is cheap and happens before any work.
+
+**Words to say:** API gateway, API keys, authorization, per-client policy, rate limiting.
+
+## Follow-up questions
+
+**How do you change a policy without redeploying the gateway?**
+Store policies in a config service or database, cache them at the gateway, and refresh the cache when a policy changes.
+
+**What if a client lies about its use case?**
+The gateway only enforces what the key says. Approval, audits and usage patterns decide what the key says, and the key can be revoked.
+
+*Illustrations simplified; fan explainer, not affiliated with Meta or WhatsApp.*

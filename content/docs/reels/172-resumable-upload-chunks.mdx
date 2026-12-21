@@ -1,0 +1,47 @@
+---
+title: "#172 · Upload stopped halfway, then resumed from the same spot?"
+description: A resumable upload sends the file in chunks, and the server remembers how many bytes arrived. After a drop, the phone asks for that offset and sends only the rest.
+reel: 172
+related:
+  - /sd/case-studies/google-drive
+  - /sd/communication/http
+  - /sd/design-patterns/idempotency
+---
+
+> **Ek line yaad rakho:** Jitna pahuncha, utna pakka, baaki wahin se.
+
+## The problem
+Send a 2 GB video in one request, and a metro tunnel kills the network. The whole request is wasted, and the upload starts again from zero.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Phone sends chunks"] --> S["Server saves bytes and offset"]
+    S --> N["Network drops"]
+    N --> H["Phone asks: what offset do you have?"]
+    H --> O["Server replies with offset"]
+    O --> R["Phone sends only the rest"]
+```
+
+1. **The file goes in small chunks,** and the server keeps count of how many bytes have arrived.
+2. **After a drop,** the phone first asks the server for the current offset.
+3. **It resumes from that offset.** Bytes that already arrived are never sent again.
+
+In the [tus resumable upload protocol](https://tus.io/protocols/resumable-upload), "a HEAD request is used to determine the offset at which the upload should be continued", and then "the Client uses the PATCH method to resume the upload". Its example: the server reports `Upload-Offset: 70`, and the client sends the remaining 30 bytes.
+
+## The interview answer
+- **Chunked, resumable upload:** create an upload session, store the received offset on the server, query it after any failure, and continue from there.
+- **The trade-off:** the server must keep partial uploads and clean up abandoned ones.
+
+**Words to say:** chunked upload, resumable, offset, upload session, tus, HEAD and PATCH.
+
+## Follow-up questions
+
+**What if a chunk arrives twice after a retry?**
+The client sends its offset with each chunk. If it doesn't match the server's offset, the server rejects it, so the same bytes are never written twice.
+
+**How is this different from resuming a download?**
+For a download the client knows what it has and asks for the rest with a range request (see #100). For an upload the server knows what it has, so the client must ask first.
+
+*Simplified, the classic interview answer, not any app's confirmed upload design.*

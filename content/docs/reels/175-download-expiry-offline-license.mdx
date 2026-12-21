@@ -1,0 +1,48 @@
+---
+title: "#175 · Downloaded the movie, so how did it expire?"
+description: The downloaded video is encrypted, and its key comes in a license signed by the server that carries an expiry. No valid license, no playback, even with the internet off.
+reel: 175
+related:
+  - /sd/security/encryption
+  - /sd/security/authorization
+  - /sd/case-studies/netflix
+---
+
+> **Ek line yaad rakho:** File tumhari, par chaabi ki bhi expiry hai.
+
+## The problem
+If the app just reads the phone's clock and deletes the file, anyone can set the clock back and keep watching forever.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    D["Download"] --> F["Encrypted video file"]
+    D --> L["License: key plus expiry, signed by server"]
+    PL["Play"] --> CK{"License valid?"}
+    L --> CK
+    CK -- "Yes" --> DEC["Decrypt and play"]
+    CK -- "Expired" --> LOCK["Locked box"]
+    ON["Back online"] --> RN["Ask server for a new license"]
+    RN --> L
+```
+
+1. **The video is encrypted.** The file alone is useless.
+2. **The key comes in a license** that also carries rules like the expiry, and the license is signed by the server, so the app can't edit it.
+3. **The player checks the license every time** and asks the server for a fresh one whenever the internet is back. Once it expires, the key is useless and the file is a locked box.
+
+## The interview answer
+- **Offline license:** encrypted content + a signed license (key + rules such as expiry); the player enforces it before playback and renews it when online.
+- **The trade-off:** the device's clock still matters offline, so players keep their own trusted time and record the last time they synced with the server.
+
+**Words to say:** DRM, encryption, offline license, signed license, expiry, renewal.
+
+## Follow-up questions
+
+**What stops someone from setting the clock back?**
+The player remembers the latest time it has seen, including the server's time at the last sync. A clock that suddenly goes backwards is a red flag, and the license can be refused.
+
+**Why not just send the key with the file?**
+Then the key never expires. Keeping the key in a separate signed license lets the service control how long and on which device the file plays.
+
+*Simplified, the classic interview answer, not any streaming app's confirmed design.*

@@ -1,0 +1,45 @@
+---
+title: "#153 · Maps said 23 minutes, and it was right?"
+description: An ETA is not distance divided by speed. The city is a graph whose road weights are the travel time right now, refreshed from live speeds, and a shortest-path search finds the fastest route.
+reel: 153
+related:
+  - /sd/dsa/patterns/graphs/shortest-paths
+  - /sd/dsa/patterns/heaps/heap
+  - /sd/case-studies/uber
+---
+
+> **Ek line yaad rakho:** Doori nahi, sadak ka abhi wala time.
+
+## The problem
+Distance divided by speed ignores traffic. The same 10 km can take 10 minutes on an empty road and an hour in evening traffic.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    G["Live speeds from cars on the road"] --> W["Update road weights"]
+    W --> GR["City graph: junctions and roads"]
+    Q["Home to office"] --> SP["Shortest path search"]
+    GR --> SP
+    SP --> ETA["Fastest route and ETA"]
+```
+
+1. **The city is a graph.** Every junction is a node, every road is a link between two junctions.
+2. **Each road's weight is its travel time right now,** not its length. Speeds from moving cars keep updating these weights.
+3. **A shortest-path algorithm** finds the route with the least total time. That sum is the ETA.
+
+## The interview answer
+- **Weighted graph + shortest path:** junctions as nodes, roads as weighted links, weight = current travel time; run Dijkstra or A* on it.
+- **The trade-off:** weights change all the time, so the graph must be refreshed often, and a pure "right now" view can't see the jam that will form by the time you get there.
+
+**Words to say:** weighted graph, shortest path, Dijkstra, A*, live traffic, ETA.
+
+## Follow-up questions
+
+**How do you handle a whole country's roads fast enough?**
+Precompute shortcuts between important junctions, search the big roads at a high level, and only go into small streets near the start and the end.
+
+**How do you predict traffic later in the trip?**
+Mix live speeds with historical speeds for that road at that time of day and day of the week.
+
+*Simplified, the classic interview answer, not any maps app's confirmed design.*

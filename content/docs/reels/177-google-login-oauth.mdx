@@ -1,0 +1,48 @@
+---
+title: "#177 · Logged in with Google without giving the password?"
+description: With "Continue with Google" you type your password only on Google's page. The app gets a short code, swaps it on its own server for a token that says who you are, and never sees the password.
+reel: 177
+related:
+  - /sd/security/authentication
+  - /sd/security/authorization
+  - /sd/security/api-security
+---
+
+> **Ek line yaad rakho:** Chaabi Google ke paas, app ko bas parchi.
+
+## The problem
+If every small app asked for your Google password and checked it itself, every app would hold your Google password. One leak, and the whole account is gone.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["App: Continue with Google"] --> G["Google login page"]
+    G --> PW["You type password on Google only"]
+    PW --> CODE["Google gives the app a short code"]
+    CODE --> SRV["App server swaps code for token"]
+    SRV --> TOK["Token says who you are"]
+    TOK --> IN["You are logged in"]
+```
+
+1. **The app sends you to Google.** You type the password only on Google's page.
+2. **Google hands the app a short code.**
+3. **The app's server swaps that code for a token** at Google's token endpoint. The token says who you are, and only that. The password never reaches the app.
+
+This is the authorization code grant of OAuth 2.0 (RFC 6749). The "who you are" part comes from OpenID Connect, as an ID token.
+
+## The interview answer
+- **OAuth 2.0 + OpenID Connect:** redirect to the identity provider, get an authorization code, exchange it server-side for tokens, read the user's identity from the ID token.
+- **Why the extra code step:** the code alone is useless; it only becomes a token when the app's server exchanges it, so tokens don't travel through the browser URL.
+
+**Words to say:** OAuth 2.0, OpenID Connect, authorization code, token endpoint, ID token, identity provider.
+
+## Follow-up questions
+
+**What is the difference between OAuth and OpenID Connect?**
+OAuth is about access: what the app may do on your behalf. OpenID Connect adds identity on top: an ID token that says who you are.
+
+**What if someone steals the code on the way?**
+Use PKCE: the app proves it is the same app that started the login, so a stolen code can't be exchanged by anyone else.
+
+*Simplified, the classic interview answer, not Google's or any app's confirmed design.*

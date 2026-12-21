@@ -1,0 +1,46 @@
+---
+title: "#180 · A photo from three years ago, how did it show up on its own?"
+description: Photos are indexed by month and day. A scheduled batch job runs at night, picks the best photos for the next day, and has the memory card ready before you open the app.
+reel: 180
+related:
+  - /sd/building-blocks/task-queues
+  - /sd/building-blocks/indexing
+  - /sd/building-blocks/cache-strategies
+---
+
+> **Ek line yaad rakho:** Yaadein bhi raat ko hi pack ho jaati hain.
+
+## The problem
+Scanning all of a user's photos for today's date every time the app opens means thousands of photos, for every user, every morning. The app gets slow.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    PH["Photos"] --> IX["Index by month and day"]
+    CR["Night: scheduled batch job"] --> LK["Look up tomorrow's month and day"]
+    IX --> LK
+    LK --> PK["Pick the best photos"]
+    PK --> CARD["Memory card ready"]
+    OPEN["Morning: open gallery"] --> CARD
+```
+
+1. **Photos are already sorted by month and day** in an index, so "this day in past years" is one key.
+2. **At night, a scheduled job** looks up that key for the next day and picks the best photos.
+3. **The card is ready** before you open the app. Opening it just reads the result.
+
+## The interview answer
+- **Precompute with a scheduled batch job:** use an index keyed by month and day, do the heavy work off-peak, and serve the stored result on app open.
+- **The trade-off:** the job does work even for users who never open the app, and results can miss photos added after the job ran.
+
+**Words to say:** batch job, cron, precompute, index, off-peak, read path.
+
+## Follow-up questions
+
+**How do you run this for crores of users in one night?**
+Split users into many small tasks on a queue and let many workers process them in parallel, retrying the ones that fail.
+
+**Why not compute it when the user opens the app?**
+Then every open pays the cost and the user waits. Precomputing moves the work to a quiet time and makes the open instant.
+
+*Simplified, the classic interview answer, not any photos app's confirmed design.*

@@ -1,0 +1,47 @@
+---
+title: "#185 · Bought a phone, how does the cover show up instantly?"
+description: The "also buy" row doesn't compare you with every other shopper. A job works out ahead of time which products are bought together, and the app just reads the ready list for the item in your cart.
+reel: 185
+related:
+  - /sd/case-studies/amazon
+  - /sd/fundamentals/scalability
+  - /sd/building-blocks/cache-strategies
+---
+
+> **Ek line yaad rakho:** Tumhe nahi, tumhari cart ko pehchana.
+
+## The problem
+Matching every user against every other user to find "people like you" means comparing crores of users with crores of users. The server can't keep up, and the cart page has to load right now.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    O["Past orders"] --> J["Offline job: count items bought together"]
+    J --> T["Similar items table"]
+    C["Phone added to cart"] --> L["Look up phone in table"]
+    T --> L
+    L --> R["Show cover and charger"]
+```
+
+1. **Offline, a job counts which products are bought together.** People who buy this phone also buy this cover and this charger.
+2. **The result is a ready table:** for each product, a list of related products.
+3. **When you add the phone to your cart,** the app just reads the phone's ready list. No heavy work at request time.
+
+Amazon described this approach in "Amazon.com Recommendations: Item-to-Item Collaborative Filtering" (Linden, Smith and York, IEEE Internet Computing, 2003). The paper says the online part "scales independently of the number of customers and number of items in the product catalog".
+
+## The interview answer
+- **Item-to-item collaborative filtering:** compare products, not users. Precompute a similar-items table offline, then serve it with a fast lookup.
+- **The trade-off:** the table is a little behind reality, and new products have no history yet.
+
+**Words to say:** item-to-item collaborative filtering, co-purchase, offline precompute, similar-items table, cold start.
+
+## Follow-up questions
+
+**What do you show for a brand-new product with no orders?**
+That is the cold-start problem. Fall back to the same category, the same brand, or what is popular, until real co-purchase data builds up.
+
+**How do you keep the table fresh?**
+Rebuild it on a schedule, or update counts in small batches as new orders arrive, then swap the new table in.
+
+*Simplified, the classic interview answer, not any shopping app's confirmed design.*

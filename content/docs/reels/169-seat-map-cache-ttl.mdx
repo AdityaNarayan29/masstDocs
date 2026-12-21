@@ -1,0 +1,47 @@
+---
+title: "#169 · The seat looked free, then it was gone?"
+description: The busy seat map is served from a cache that refreshes every few seconds, so it can be slightly old. The booking itself always checks the main database.
+reel: 169
+related:
+  - /sd/building-blocks/cache-aside
+  - /sd/building-blocks/cache-strategies
+  - /sd/case-studies/ticket-booking
+  - /sd/fundamentals/eventual-consistency
+---
+
+> **Ek line yaad rakho:** Dekho copy se, kharido asli se.
+
+## The problem
+Lakhs of people view the same flight's seat map at once. If every refresh asks the main database directly, those reads pile up on one database and bookings themselves slow down or stall.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    V["Lakhs of viewers"] --> C["Seat map cache, short TTL"]
+    C -- "Expired" --> DB["Main database"]
+    B["Book this seat"] --> DB
+    DB --> D{"Seat still free?"}
+    D -- "Yes" --> OK["Booked"]
+    D -- "No" --> NO["Already booked"]
+```
+
+1. **Viewing reads from a copy.** The seat map comes from a cache that refreshes every few seconds (a short TTL).
+2. **The copy can be a little old.** That is why a seat can look free and be gone a moment later.
+3. **Booking always checks the real data.** The book button goes to the main database. If the seat is taken, it says no right there.
+
+## The interview answer
+- **Cache with a short TTL for reads, source of truth for writes:** accept slightly stale views to protect the database; never let a stale view decide a booking.
+- **The trade-off:** a shorter TTL means fresher maps but more database load; a longer one means more "already booked" surprises.
+
+**Words to say:** cache, TTL, stale reads, source of truth, read-heavy, eventual consistency.
+
+## Follow-up questions
+
+**Two people click the same seat at the same moment. Who gets it?**
+The database decides, with a lock or a conditional update, so only one booking succeeds (see #70 for seat locks and #136 for optimistic locking).
+
+**Can the map be fresher without more database load?**
+Push changes: when a seat is booked, update or invalidate the cached map right away instead of waiting for the TTL.
+
+*Simplified, the classic interview answer, not any airline's confirmed design.*

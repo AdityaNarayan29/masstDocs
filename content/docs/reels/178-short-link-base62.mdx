@@ -1,0 +1,47 @@
+---
+title: "#178 · Such a long link, so short?"
+description: A URL shortener gives every new link the next number from a counter and writes it in base62. A click looks the code up and redirects to the long link.
+reel: 178
+related:
+  - /sd/case-studies/url-shortener
+  - /sd/case-studies/pastebin
+  - /sd/building-blocks/cache-aside
+---
+
+> **Ek line yaad rakho:** Lamba pata, chhota number, seedha ghar.
+
+## The problem
+Hash the long link and keep the first seven characters? Two different links can end up with the same short code, and one of them will open the wrong page.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    L["Long sale link"] --> CT["Counter gives next number"]
+    CT --> B62["Write number in base62"]
+    B62 --> DB["Save code and long link"]
+    CL["Click on short link"] --> LK["Look up code"]
+    DB --> LK
+    LK --> RD["Redirect to long link"]
+```
+
+1. **Every new link gets the next number** from a counter, so no two links share a number.
+2. **The number is written in base62:** a to z, A to Z, and 0 to 9. For example, 10,00,000 becomes `4c92` (with the alphabet 0–9, a–z, A–Z).
+3. **Seven characters give 62⁷ = 3,521,614,606,208 codes,** about 3.52 lakh crore links.
+4. **On a click,** the code is looked up in the database and the browser is redirected to the long link.
+
+## The interview answer
+- **Counter + base62 encoding:** unique by construction, short, and URL-safe; store code → long URL and redirect on read.
+- **The trade-off:** sequential codes are guessable, and one counter can become a bottleneck.
+
+**Words to say:** base62, counter, unique ID, redirect, key-value store, read-heavy.
+
+## Follow-up questions
+
+**How do you scale the counter?**
+Give each server its own range of numbers in advance, so servers hand out codes without asking a central counter every time.
+
+**How do you make redirects fast?**
+Clicks far outnumber new links, so cache popular codes in memory in front of the database.
+
+*Simplified, the classic interview answer, not any link shortener's confirmed design.*

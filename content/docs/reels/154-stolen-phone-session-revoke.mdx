@@ -1,0 +1,47 @@
+---
+title: "#154 · Phone stolen, is your account still open?"
+description: Changing the password isn't enough, because the stolen phone holds a session token. The server keeps a session per device, revokes them on "log out of all devices", and short-lived access tokens lock the thief out.
+reel: 154
+related:
+  - /sd/security/authentication
+  - /sd/security/api-security
+  - /sd/security/authorization
+---
+
+> **Ek line yaad rakho:** Chaabi thodi der ki, taala server ke haath.
+
+## The problem
+The old phone doesn't store your password. It stores a session token. If nothing on the server ends that session, the token can keep working even after you change the password.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["New phone: log out of all devices"] --> S["Server marks every session revoked"]
+    P["Stolen phone"] --> A{"Access token expired?"}
+    A -- "Not yet" --> SH["Works for a short while"]
+    A -- "Yes" --> R["Asks for a new token"]
+    R --> C{"Session still live?"}
+    S --> C
+    C -- "No" --> X["Refused, thief is out"]
+```
+
+1. **The server keeps a separate session for each device.**
+2. **"Log out of all devices"** marks all of those sessions as revoked on the server.
+3. **Access tokens are short-lived.** When the stolen phone's token expires, it asks for a new one. The server checks the session, sees it is revoked, and refuses.
+
+## The interview answer
+- **Server-side session revocation + short-lived access tokens:** refreshing needs a live session, so revoking the session cuts off the device within one token lifetime.
+- **The trade-off:** shorter tokens lock thieves out faster but mean more refresh calls; for instant cut-off, check a revocation list on every request.
+
+**Words to say:** session revocation, access token, refresh token, token expiry, log out everywhere.
+
+## Follow-up questions
+
+**Why not just make tokens never expire and check the database every time?**
+That works, but every request hits the session store. Short-lived tokens let most requests be checked cheaply and still end access soon after a revoke.
+
+**Should changing the password revoke sessions too?**
+Usually yes. A password change is a strong hint that something is wrong, so revoke other sessions or ask the user which devices to keep.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

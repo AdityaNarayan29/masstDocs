@@ -1,0 +1,46 @@
+---
+title: "#186 · A server went down, and the app kept running?"
+description: The load balancer asks every server, every few seconds, if it is alive. A server that keeps missing is taken out of rotation, and put back once it answers again.
+reel: 186
+related:
+  - /sd/building-blocks/load-balancer
+  - /sd/building-blocks/heartbeat
+  - /sd/fundamentals/availability
+  - /sd/fundamentals/failover
+---
+
+> **Ek line yaad rakho:** Jo jawab na de, use kaam mat do.
+
+## The problem
+If an engineer has to notice a dead server and remove it by hand, nothing happens at 3 AM while they sleep. Until then, the load balancer keeps sending requests to the dead server, and with three servers every third request fails.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    LB["Load balancer"] --> H{"Health check: alive?"}
+    H -- "Answers" --> IN["Stays in rotation"]
+    H -- "Misses again and again" --> OUT["Out of rotation"]
+    OUT --> RE{"Answers again?"}
+    RE -- "Yes, a few times" --> IN
+```
+
+1. **Every few seconds,** the load balancer asks each server a simple question, like a request to a health endpoint.
+2. **One or two misses are forgiven.** Only repeated misses take the server out, so a single slow reply doesn't cause flapping.
+3. **When the server recovers,** it has to pass a few checks in a row before it gets traffic again.
+
+## The interview answer
+- **Health checks:** an interval, a timeout, an unhealthy threshold to go out and a healthy threshold to come back.
+- **The trade-off:** check too rarely and users hit a dead server for longer; react too fast and one hiccup throws a good server out.
+
+**Words to say:** health check, unhealthy threshold, out of rotation, failover, availability.
+
+## Follow-up questions
+
+**What should the health endpoint check?**
+Keep it cheap. Check that the server itself can serve. If it also checks a shared database, one database blip can mark every server unhealthy at once.
+
+**How is this different from a circuit breaker?**
+A health check is the load balancer deciding which servers get traffic. A circuit breaker (see #13) is a caller stopping its own calls to a failing dependency.
+
+*Simplified, the classic interview answer, not any company's confirmed setup.*

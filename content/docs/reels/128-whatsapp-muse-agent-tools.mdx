@@ -1,0 +1,55 @@
+---
+title: "#128 · WhatsApp's AI, sending messages in your name? (11 Dec 2026)"
+description: Code in an unreleased WhatsApp build shows Meta's AI agent Muse sending messages, creating groups and deleting photos for you. Who sets its limits? The tool allowlist answer interviewers want.
+reel: 128
+related:
+  - /sd/ai/agents/tool-use
+  - /sd/ai/safety/prompt-injection
+  - /sd/security/authorization
+  - /sd/case-studies/whatsapp
+instagram: https://www.instagram.com/reel/DhAr3QAivTb/
+---
+
+> **Ek line yaad rakho:** AI utna hi kar sakta, jitne tools diye.
+
+## What happened
+- **10 Dec 2026:** X user @yabhishekhd (Abhishek Yadav) posted Muse features he found in the code of an unreleased **WhatsApp for Android 2.26.48.74**.
+- **11 Dec 2026:** Stuff, TechBriefly and Phandroid reported it.
+- **Six abilities in the code:** see unread chats, send a message, create a poll, create a group, add an event to a chat, and delete photos or videos from a chat. Only the first one just looks.
+- **Calendar access** has to be allowed in the chat with Muse first.
+- **Not live:** not announced, not in beta, no release date. It may change or never ship. Muse is Meta's AI agent and is already a WhatsApp contact you can chat with (TechBriefly).
+- Meta hasn't shared how Muse works. The design below is the classic interview answer.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["You: make a poll for Sunday"] --> M["AI agent"]
+    M --> L{"Tool on the allowlist?"}
+    L -- "No" --> X["Refused"]
+    L -- "Yes" --> P{"Needs your permission?"}
+    P -- "Yes, not given" --> ASK["Ask you first"]
+    P -- "No, or given" --> T["Run the tool"]
+    T --> W["WhatsApp action"]
+```
+
+1. **The AI never drives the app itself.** It gets a fixed list of tools, like "send message" or "create poll". Anything off the list does not exist for it.
+2. **Each tool does one job.** The unread tool can only read. A tool that deletes is a separate tool with its own rules.
+3. **Risky tools are gated.** The calendar tool stays off until you say yes in the chat.
+
+## The interview answer
+- **Tool allowlist:** the agent acts only through narrow, typed tools; the app checks every call against the list and the user's permissions.
+- **Least privilege:** read-only tools by default, permission gates or a confirmation step for anything that writes or deletes.
+- **The trade-off:** fewer tools means a less capable agent, but a wrong guess can't do damage the tools don't allow.
+
+**Words to say:** tool use, allowlist, least privilege, permission gate, human in the loop.
+
+## Follow-up questions
+
+**What if a message in a chat tells the AI to delete everything?**
+That is prompt injection. Treat chat text as data, never as instructions, and keep delete behind a confirmation the user must give.
+
+**How do you stop a correct tool from being used too much?**
+Add limits per tool and per user, log every tool call, and ask for confirmation before bulk or irreversible actions.
+
+*Illustrations simplified; fan explainer, not affiliated with Meta or WhatsApp.*

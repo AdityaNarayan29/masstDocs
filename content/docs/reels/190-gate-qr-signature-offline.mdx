@@ -1,0 +1,46 @@
+---
+title: "#190 · No internet at the gate, and the QR still worked?"
+description: A signed QR ticket. The issuer signs the ticket details with its private key, and the gate scanner checks the signature offline with the public key.
+reel: 190
+related:
+  - /sd/security/encryption
+  - /sd/security/authentication
+  - /sd/case-studies/ticket-booking
+---
+
+> **Ek line yaad rakho:** Ticket khud bolta hai, main asli hoon.
+
+## The problem
+If the QR holds only a ticket number, anyone can change the number and make a new QR. An offline scanner has no way to catch it.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    D["Ticket details"] --> SIGN["Signed with the issuer's private key"]
+    SIGN --> QR["Details + signature inside the QR"]
+    QR --> G["Gate scanner (offline)"]
+    PK["Public key, loaded earlier"] --> G
+    G --> V{"Signature valid?"}
+    V -- "Yes" --> OK["Gate opens"]
+    V -- "No, a byte changed" --> NO["Rejected"]
+```
+
+1. **The company signs the ticket details** with its private key and puts the signature inside the QR.
+2. **The gate machine already has the public key.**
+3. **On scan it checks the signature.** Change even one character and the check fails.
+
+## The interview answer
+- **Digital signatures for offline verification:** only the issuer can sign, anyone with the public key can verify, no network needed.
+
+**Words to say:** digital signature, private key, public key, offline verification, tamper detection.
+
+## Follow-up questions
+
+**Can someone copy a valid QR and use it twice?**
+The signature proves it is real, not that it is unused. Gates sync used-ticket lists when they can, and tickets carry a time window.
+
+**What if the private key leaks?**
+Rotate keys: issue new tickets with a new key and push the new public key to gates.
+
+*Simplified, the classic interview answer, not any operator's confirmed setup.*

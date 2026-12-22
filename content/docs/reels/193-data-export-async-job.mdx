@@ -1,0 +1,45 @@
+---
+title: "#193 · \"Download my data\", but the link comes hours later?"
+description: Exporting years of data is an async job. The button only adds a request to a queue, a worker builds the file in the background, and you get an expiring link.
+reel: 193
+related:
+  - /sd/building-blocks/task-queues
+  - /sd/building-blocks/message-queues
+  - /sd/lld/concurrency/producer-consumer
+---
+
+> **Ek line yaad rakho:** Kaam peeche chalta hai, tumhe bas link.
+
+## The problem
+If the button builds the whole file inside one request, years of photos and chats take far too long. The request times out and the server is stuck doing one user's export.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    B["Button pressed"] --> Q["Job added to a queue"]
+    B --> R["Instant reply: request received"]
+    Q --> W["Worker builds the file"]
+    W --> S["File stored"]
+    S --> L["Expiring link sent"]
+    W --> ST["Status: pending → ready"]
+```
+
+1. **The button only adds a job to a queue** and replies at once.
+2. **A worker builds the file in the background,** at its own pace.
+3. **The file is stored and you get a link** that expires after some days. The page shows the job status.
+
+## The interview answer
+- **Async job + worker + expiring link:** separate accepting the request from doing the work. Track status, retry failed jobs, and expire the download.
+
+**Words to say:** async job, task queue, worker, job status, signed expiring URL.
+
+## Follow-up questions
+
+**What if the worker crashes halfway?**
+The job stays in the queue until it is acknowledged, so another worker picks it up. Build in steps so it can resume.
+
+**Why does the link expire?**
+The file has personal data. A short-lived signed link limits how long a leaked link is useful.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

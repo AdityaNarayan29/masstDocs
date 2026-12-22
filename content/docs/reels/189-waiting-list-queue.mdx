@@ -1,0 +1,44 @@
+---
+title: "#189 · Waiting list at 40, suddenly 12?"
+description: A waiting list is a first-in-first-out queue. Every cancellation is an event that gives the seat to the front of the line, and everyone behind moves up.
+reel: 189
+related:
+  - /sd/building-blocks/message-queues
+  - /sd/case-studies/ticket-booking
+  - /sd/dsa/patterns/stacks-queues
+---
+
+> **Ek line yaad rakho:** Line mein jagah tumhari, bas aage khiskti hai.
+
+## The problem
+If a freed seat is announced to everyone and the fastest click wins, the person who booked first can end up behind someone who booked later. That is unfair and hard to explain.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Confirmed ticket cancelled"] --> E["Cancellation event"]
+    E --> Q["Waiting list queue (FIFO)"]
+    Q --> H["Front of the line gets the seat"]
+    Q --> M["Everyone behind moves up one"]
+```
+
+1. **The waiting list is a line** in the order people booked.
+2. **Each cancellation is an event.** The system takes the person at the front and gives them the seat.
+3. **Everyone behind moves up by one,** so your number goes down on its own.
+
+## The interview answer
+- **FIFO queue driven by cancellation events.** Process events one at a time per train and class so two cancellations never give the same seat twice.
+- The numbers in the reel (40 → 12) are illustrative.
+
+**Words to say:** FIFO queue, event-driven, ordering, atomic allocation.
+
+## Follow-up questions
+
+**What if two cancellations arrive at the same moment?**
+Process events for one train and class in order (one partition or a lock), so each event takes exactly one person from the front.
+
+**How do you show my live position?**
+Store each booking's place in line. Your position is how many people ahead of you are still waiting.
+
+*Simplified, the classic interview answer, not any railway's confirmed setup.*

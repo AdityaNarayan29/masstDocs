@@ -1,0 +1,46 @@
+---
+title: "#196 · Cheap in the cart, pricier at checkout?"
+description: The catalog is the source of truth for price. The cart keeps only item IDs, checkout reads the price again, and the order freezes the price at payment.
+reel: 196
+related:
+  - /sd/lld/case-studies/online-shopping-cart
+  - /sd/fundamentals/consistency
+  - /sd/case-studies/amazon
+---
+
+> **Ek line yaad rakho:** Cart yaad rakhta hai cheez, price nahi.
+
+## The problem
+If checkout trusts the price saved in the cart, a sale that has ended or a changed stock price is ignored. The company keeps selling at an old price.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Cart: item IDs only"] --> K["Checkout"]
+    CAT["Catalog (source of truth)"] --> K
+    K --> D{"Price changed?"}
+    D -- "Yes" --> SHOW["Show the change clearly"]
+    D -- "No" --> PAY["Pay"]
+    SHOW --> PAY
+    PAY --> O["Order stores the price at that moment"]
+```
+
+1. **The cart stores only the item ID,** not the price.
+2. **Checkout reads the price again from the catalog,** the one real source.
+3. **If it changed, you are shown.** At payment, the order records that moment's price and it never changes after.
+
+## The interview answer
+- **Single source of truth for price:** read it at checkout, show changes, then snapshot it into the order so later price changes don't affect a placed order.
+
+**Words to say:** source of truth, read at checkout, price snapshot, consistency.
+
+## Follow-up questions
+
+**Why snapshot the price into the order?**
+Refunds, invoices and disputes must use what the customer actually paid, not today's catalog price.
+
+**How do you keep checkout fast if it re-reads prices?**
+Batch the lookup for all items in one call and cache the catalog with a short TTL, but always confirm at payment.
+
+*Simplified, the classic interview answer, not any store's confirmed design.*

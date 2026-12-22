@@ -1,0 +1,44 @@
+---
+title: "#194 · New phone, and all your settings are the same?"
+description: Settings sync with last-writer-wins and versions. Every change carries a version, the server keeps the newest, and a late write with an older version is rejected.
+reel: 194
+related:
+  - /sd/fundamentals/eventual-consistency
+  - /sd/fundamentals/replication
+  - /sd/fundamentals/vector-clocks
+  - /sd/fundamentals/consistency
+---
+
+> **Ek line yaad rakho:** Jo baad mein badla, wahi sach.
+
+## The problem
+If the server keeps whatever arrives last, an old phone that comes online late can push its old setting and wipe the newer one you set on your new phone.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    N["New phone: setting v5"] --> S["Server keeps v5"]
+    O["Old phone comes online: setting v3"] --> C{"Version newer than v5?"}
+    C -- "No" --> R["Rejected, v5 sent back"]
+    C -- "Yes" --> S
+```
+
+1. **Every change carries a version and time.**
+2. **The server keeps the newest version.**
+3. **A late write with an older version is rejected,** and the phone gets the current setting back.
+
+## The interview answer
+- **Last writer wins, decided by version, not by arrival order.** Simple and good for settings, where losing a concurrent edit is acceptable.
+
+**Words to say:** last writer wins, versioning, conditional write, eventual consistency.
+
+## Follow-up questions
+
+**Why not trust each phone's clock?**
+Phone clocks drift. Use a server-assigned version or a logical counter, not wall-clock time.
+
+**When is last-writer-wins not enough?**
+When two edits must both survive, like shared documents or a shopping list. Then you merge (CRDTs, see #94) instead of picking one.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

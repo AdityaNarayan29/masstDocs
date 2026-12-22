@@ -1,0 +1,46 @@
+---
+title: "#191 · \"Connecting…\", then the call connects. How?"
+description: NAT traversal for calls. A STUN server tells each phone its public address so they can try a direct path, and a TURN server relays the media when that fails.
+reel: 191
+related:
+  - /sd/building-blocks/reverse-proxy
+  - /sd/communication/websockets
+  - /sd/fundamentals/latency-throughput
+  - /sd/case-studies/whatsapp
+---
+
+> **Ek line yaad rakho:** Rasta seedha mile toh badhiya, warna beech wala hai.
+
+## The problem
+Both phones sit behind routers. The address a phone sees for itself is private, so the other phone cannot reach it from outside.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["Phone A (behind router)"] --> STUN["STUN server"]
+    B["Phone B (behind router)"] --> STUN
+    STUN --> X["Each learns its public address"]
+    X --> D{"Direct path opens?"}
+    D -- "Yes, most of the time" --> P2P["Direct call"]
+    D -- "No" --> TURN["TURN server relays media"]
+```
+
+1. **STUN** tells each phone what its address looks like from outside (RFC 8489).
+2. **Both phones swap those addresses** through the call service and try a direct path.
+3. **If the direct path fails,** a **TURN** server relays the audio and video (RFC 8656). A bit slower, but the call connects.
+
+## The interview answer
+- **NAT traversal with ICE:** gather candidate addresses (local, STUN, TURN), try them in order, use the best one that works.
+
+**Words to say:** NAT, STUN, TURN, ICE candidates, relay fallback.
+
+## Follow-up questions
+
+**Why not always use TURN?**
+Relaying every call costs bandwidth and adds delay. Use it only when a direct path fails.
+
+**Does the call service see the media?**
+With a direct path, no. With TURN it relays packets, and end-to-end encryption keeps the content private.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

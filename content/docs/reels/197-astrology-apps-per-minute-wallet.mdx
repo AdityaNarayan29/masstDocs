@@ -1,0 +1,49 @@
+---
+title: "#197 · Astrology apps beat dating apps? (20 Dec 2026)"
+description: Sensor Tower data says astrology apps were downloaded more than dating apps in India in 2026. How per-minute chat billing from a wallet works.
+reel: 197
+related:
+  - /sd/design-patterns/idempotency
+  - /sd/building-blocks/task-queues
+  - /sd/fundamentals/strong-consistency
+  - /sd/case-studies/stripe
+---
+
+> **Ek line yaad rakho:** Har minute ka hisaab, usi minute mein.
+
+## What happened
+- **TechCrunch, 20 Dec 2026:** astrology apps had "more than 190 million downloads in India" from January to November 2026, "up over 100% year over year", while dating app downloads "fell 15% to 171 million" ([TechCrunch](https://techcrunch.com/2026/12/20/in-india-astrology-apps-have-overtaken-dating-apps-with-a-boost-from-ai/)). The numbers are Sensor Tower estimates.
+- Most of these apps charge per minute for a chat or call, paid from an in-app wallet.
+- How any app meters its chats is not public. The design below is the classic interview answer.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S["Chat starts"] --> H["Hold one minute's money in the wallet"]
+    H --> T{"Tick every minute"}
+    T --> L["Settle the minute in the ledger"]
+    L --> N{"Next minute affordable?"}
+    N -- "Yes" --> H
+    N -- "No" --> E["Server ends the chat, unused hold returned"]
+```
+
+1. **Hold first.** When the chat starts, one minute's money is put on hold in the wallet.
+2. **A server-side tick every minute** settles that minute and writes a line in the ledger.
+3. **No money for the next minute?** The server ends the chat itself and returns what is left of the hold.
+
+## The interview answer
+- **Metering with a wallet hold:** reserve before use, settle on a server-side tick, record every tick in an append-only ledger.
+- **Why not count at the end?** By then the wallet may be empty, and the money can never be collected.
+
+**Words to say:** metering, wallet hold, ledger, idempotent ticks, server-side session end.
+
+## Follow-up questions
+
+**What if the tick job runs twice for the same minute?**
+Give every tick an ID (session + minute number) and make the ledger write idempotent, so a repeat does nothing.
+
+**What if the user's app crashes mid-chat?**
+The server owns the clock. It keeps ticking or ends the session on a heartbeat timeout, so billing never depends on the phone.
+
+*Illustrations simplified; fan explainer, not affiliated with any astrology or dating app.*

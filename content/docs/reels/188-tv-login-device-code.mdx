@@ -1,0 +1,49 @@
+---
+title: "#188 · Log in on the TV with a code from your phone?"
+description: The OAuth 2.0 device authorization grant (RFC 8628). The TV shows a short code, you approve it on a phone where you are already signed in, and the TV gets its own token.
+reel: 188
+related:
+  - /sd/security/authentication
+  - /sd/security/authorization
+  - /sd/security/api-security
+---
+
+> **Ek line yaad rakho:** Password phone pe, TV ko bas token.
+
+## The problem
+Typing an email and a long password with a TV remote is slow, one letter at a time, and the password shows up on a big screen in front of everyone.
+
+## How it works (simplified)
+
+```mermaid
+sequenceDiagram
+    participant TV
+    participant Auth as Auth server
+    participant Phone
+    TV->>Auth: Ask for a device code
+    Auth-->>TV: Short user code + device code
+    Phone->>Auth: Enter the user code (already logged in) and approve
+    loop Every few seconds
+        TV->>Auth: Approved yet?
+    end
+    Auth-->>TV: Access token
+```
+
+1. **The TV asks the server for a code** and shows the short user code on screen.
+2. **You enter that code on your phone,** where you are already logged in, and approve.
+3. **The TV keeps asking every few seconds.** Once you approve, it gets its own token. The password never touches the TV.
+
+## The interview answer
+- **Device authorization grant (RFC 8628):** for devices with no easy keyboard. User code for the human, device code for the polling device, a polling interval, and an expiry on both codes.
+
+**Words to say:** OAuth 2.0 device flow, user code, polling, access token, expiry.
+
+## Follow-up questions
+
+**Why does the TV poll instead of the server pushing?**
+The TV may have no open connection the server can reach. Polling with an interval is simple, and the server can tell it to slow down.
+
+**What stops someone guessing a code?**
+Codes expire in minutes, attempts are rate limited, and approval needs a logged-in user to confirm.
+
+*Simplified, the classic interview answer, not any company's confirmed setup.*

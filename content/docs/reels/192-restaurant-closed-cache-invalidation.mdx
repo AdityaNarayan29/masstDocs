@@ -1,0 +1,44 @@
+---
+title: "#192 · The shop closed, and the app knew instantly?"
+description: Cache invalidation with pub/sub. A status change publishes one event, every server caching that restaurant drops its old entry, and the next read gets the fresh value.
+reel: 192
+related:
+  - /sd/building-blocks/pub-sub
+  - /sd/building-blocks/cache-strategies
+  - /sd/building-blocks/cache-aside
+  - /sd/fundamentals/eventual-consistency
+---
+
+> **Ek line yaad rakho:** Jab badle tabhi bolo, warna chup.
+
+## The problem
+If every cache refreshes on a timer, a closed restaurant can still take orders until the next refresh. And refreshing everything every minute sends a huge number of useless calls to the database.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    R["Restaurant marks itself closed"] --> P["Publish 'status changed' event"]
+    P --> S1["App server 1 drops its cache entry"]
+    P --> S2["App server 2 drops its cache entry"]
+    S1 --> DB["Next request reads fresh value from DB"]
+```
+
+1. **The status changes, one event is published.**
+2. **Every server that caches that restaurant is subscribed,** hears the event and deletes its old entry.
+3. **The next request reads the new value** from the database and caches it again.
+
+## The interview answer
+- **Event-driven cache invalidation (pub/sub):** invalidate on change instead of refreshing on a timer. Keep a short TTL as a safety net in case an event is missed.
+
+**Words to say:** cache invalidation, pub/sub, cache-aside, TTL as a backstop, eventual consistency.
+
+## Follow-up questions
+
+**What if a server misses the event?**
+A short TTL limits how long a stale entry can live, and versioned entries let a server spot an older value.
+
+**Why delete instead of updating the cache with the new value?**
+Deleting is simpler and avoids races where two updates arrive out of order. The next read loads the truth.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

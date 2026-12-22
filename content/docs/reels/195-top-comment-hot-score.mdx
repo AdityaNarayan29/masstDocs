@@ -1,0 +1,43 @@
+---
+title: "#195 · The comment with a thousand likes dropped down?"
+description: Ranking with time decay. A comment's score grows with likes and shrinks with age, so a fresh fast-rising comment can beat an old one with more likes.
+reel: 195
+related:
+  - /sd/case-studies/news-feed
+  - /sd/dsa/patterns/heaps/heap
+  - /sd/building-blocks/indexing
+---
+
+> **Ek line yaad rakho:** Likes zaroori hain, par waqt bhi vote deta hai.
+
+## The problem
+If the list is sorted only by total likes, old comments win forever. They had more time to collect likes, so a new comment can never reach the top.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    L["Likes"] --> SC["Hot score"]
+    A["Age of the comment"] --> SC
+    SC --> SORT["Sort the list by score"]
+    SORT --> TOP["Fresh, fast-rising comment near the top"]
+```
+
+1. **Likes push the score up.**
+2. **Age pulls it down slowly,** the older the comment, the more.
+3. **The list is sorted by score,** so a new comment that is gaining likes quickly shows up high.
+
+## The interview answer
+- **Hot score with time decay:** score = f(votes) adjusted by age (for example votes divided by a power of age, or a log of votes plus a time term). Recompute scores in the background, not on every read.
+
+**Words to say:** ranking, time decay, hot score, precomputed scores.
+
+## Follow-up questions
+
+**Do you recompute every score on every page load?**
+No. Update a comment's score when it gets a like, and refresh scores periodically in a background job.
+
+**How do you stop vote manipulation?**
+Weight votes by account trust, rate-limit voting, and discard bursts from new or linked accounts.
+
+*Simplified, the classic interview answer, not any app's confirmed ranking.*

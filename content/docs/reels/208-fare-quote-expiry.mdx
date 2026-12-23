@@ -1,0 +1,43 @@
+---
+title: "#208 · Refreshed, and the flight got pricier?"
+description: Quotes with an expiry. Search shows a cached fare; pressing book fetches a fresh quote that is valid for a few minutes, and payment is tied to that quote.
+reel: 208
+related:
+  - /sd/building-blocks/cache-strategies
+  - /sd/case-studies/ticket-booking
+  - /sd/lld/case-studies/airline-management
+---
+
+> **Ek line yaad rakho:** Dikhane ke liye cache, bechne ke liye quote.
+
+## The problem
+Millions of searches can't each ask the airline for a live price, so search shows cached fares. But seats keep selling while you decide, and the cached fare may be gone.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S["Search"] --> C["Cached fare (fast)"]
+    B["Press book"] --> Q["Airline: fresh quote + quote ID, valid a few minutes"]
+    Q --> P["Pay against that quote ID"]
+    Q -- "expired or changed" --> N["New quote, shown before paying"]
+```
+
+1. **Search reads a cache,** which is fast but can be slightly old.
+2. **Book asks the airline for a fresh quote** with an ID and an expiry time.
+3. **Payment is tied to that quote.** If it expired or the price changed, you see the new one before you pay.
+
+## The interview answer
+- **Quote with expiry:** separate the fast, cached read path from the authoritative booking path, and bind payment to a short-lived quote.
+
+**Words to say:** cached search, quote ID, TTL, re-quote, source of truth.
+
+## Follow-up questions
+
+**Why not just refresh the cache more often?**
+Prices change with every seat sold. No cache refresh rate can make a search price safe to sell at.
+
+**What does the quote ID protect against?**
+It stops the client from paying an old or made-up price. The server only accepts prices it issued itself, and only until they expire.
+
+*Simplified, the classic interview answer, not any airline's or travel app's confirmed design.*

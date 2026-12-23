@@ -1,0 +1,44 @@
+---
+title: "#198 · Badge says 3, but nothing is unread?"
+description: Why unread badges go wrong when every device keeps its own counter, and how one synced read marker per chat fixes it.
+reel: 198
+related:
+  - /sd/case-studies/whatsapp
+  - /sd/fundamentals/eventual-consistency
+  - /sd/case-studies/notification-system
+---
+
+> **Ek line yaad rakho:** Ginti mat sambhalo, bas aakhri nishaan sambhalo.
+
+## The problem
+You read a chat on your laptop, but your phone still shows a badge with 3. If every device keeps its own unread counter, the counters drift apart as soon as one device reads and the others don't hear about it.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    L["Laptop reads up to message 42"] --> S["Server: read marker = 42"]
+    S --> P["Push to other devices"]
+    P --> PH["Phone: count messages after 42"]
+    PH --> B["Badge = that count"]
+```
+
+1. **One marker per chat:** the server stores the ID of the last message you read, not a counter.
+2. **Reading moves the marker forward,** and the server pushes the new marker to your other devices.
+3. **Each device computes its badge** by counting messages after the marker.
+
+## The interview answer
+- **Read marker (high-water mark):** store the last read position per user per chat, sync it, and derive unread counts from it.
+- **Why not a counter?** Counters double count or miss updates when several devices change them at once; a marker only moves forward.
+
+**Words to say:** read marker, high-water mark, derived count, sync across devices.
+
+## Follow-up questions
+
+**What if two devices send different markers at the same time?**
+Keep the larger one. A marker only ever moves forward, so taking the max is safe.
+
+**How do you show a total badge across all chats cheaply?**
+Keep a cached sum per user that is updated when a marker moves or a message arrives, and recompute from markers if it ever looks wrong.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

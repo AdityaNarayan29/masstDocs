@@ -1,0 +1,45 @@
+---
+title: "#206 · Typed a pincode, and the date came instantly?"
+description: Precompute plus a lookup table. A nightly job works out the delivery time for every warehouse and pincode, so the page only does a lookup.
+reel: 206
+related:
+  - /sd/building-blocks/cache-strategies
+  - /sd/building-blocks/task-queues
+  - /sd/case-studies/amazon
+---
+
+> **Ek line yaad rakho:** Bhaari kaam pehle, jawab ek pal mein.
+
+## The problem
+Working out a delivery date means checking stock, warehouses, routes and courier cut-offs. Doing all of that live, for every visitor who types a pincode, is slow and expensive.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    J["Nightly job"] --> T["Table: warehouse + pincode → days"]
+    U["You type a pincode"] --> L["Lookup in table"]
+    T --> L
+    L --> D["Order date + days = delivery date"]
+    CH["Stock or route changes"] --> R["Recompute only that row"]
+    R --> T
+```
+
+1. **Heavy work runs ahead of time.** A job fills a table with delivery times per warehouse and pincode.
+2. **Your request is one lookup,** plus the order date.
+3. **When stock or a route changes,** only the affected rows are rebuilt.
+
+## The interview answer
+- **Precompute + lookup table:** move expensive computation off the request path, and update it incrementally.
+
+**Words to say:** precomputation, lookup table, batch job, incremental update.
+
+## Follow-up questions
+
+**How big is that table?**
+Warehouses × pincodes can be large, but each row is tiny. Store it in a fast key-value store, keyed by pincode.
+
+**What if the precomputed answer is stale?**
+Treat it as an estimate, and confirm the date again at checkout.
+
+*Simplified, the classic interview answer, not any store's confirmed design.*

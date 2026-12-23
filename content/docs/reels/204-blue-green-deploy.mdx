@@ -1,0 +1,43 @@
+---
+title: "#204 · New version, and the app never went down?"
+description: Blue-green deployment. Run the new version next to the old one, test it, switch traffic in one step, and switch back if anything breaks.
+reel: 204
+related:
+  - /sd/building-blocks/load-balancer
+  - /sd/fundamentals/availability
+  - /sd/fundamentals/failover
+---
+
+> **Ek line yaad rakho:** Naya ghar banao, phir shift karo, purana mat todo.
+
+## The problem
+If you stop the servers, put in new code and start them again, everyone sees downtime. If the new code is broken, rolling back means another outage.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    LB["Load balancer"] --> B["Blue: current version"]
+    G["Green: new version, tested"] -.-> LB
+    LB -- "switch" --> G
+    G -- "problem?" --> LB2["Switch back to blue"]
+```
+
+1. **Blue serves users. Green gets the new version** and is tested while blue keeps running.
+2. **The load balancer moves traffic to green in one switch.**
+3. **Blue stays ready.** If something goes wrong, one switch takes everyone back.
+
+## The interview answer
+- **Blue-green deployment:** two identical environments, an instant traffic switch, and an instant rollback.
+
+**Words to say:** blue-green, zero downtime, load balancer switch, instant rollback.
+
+## Follow-up questions
+
+**What about the database?**
+Both versions must work with the same schema during the switch, so schema changes are done in expand-and-contract steps.
+
+**Blue-green or canary?**
+Canary sends a small share of users first and watches metrics. Blue-green switches everyone at once and is simpler. Many teams combine them.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

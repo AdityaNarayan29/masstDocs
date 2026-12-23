@@ -1,0 +1,45 @@
+---
+title: "#200 · Cancelled instantly, so why does the refund take days?"
+description: The saga pattern. A booking runs across several services; cancelling runs a compensating step for each one, with retries and a visible status.
+reel: 200
+related:
+  - /sd/design-patterns/saga
+  - /sd/design-patterns/retry
+  - /sd/design-patterns/idempotency
+---
+
+> **Ek line yaad rakho:** Ek saath nahi, par har kadam pakka.
+
+## The problem
+A booking touches several systems: the seat, your payment and the bank. They can't all be changed in one database transaction. So cancelling can't be one magic undo.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Cancel"] --> S1["Release seat"]
+    S1 --> S2["Ask payment gateway to refund"]
+    S2 --> S3["Bank credits your account"]
+    S2 -- "fails" --> R["Retry later"]
+    R --> S2
+    S1 & S2 & S3 --> ST["Status: initiated → processed → credited"]
+```
+
+1. **Every step has an opposite step:** a compensation, such as releasing the seat or refunding the payment.
+2. **Steps run one by one,** and each one records its status.
+3. **The bank returns money on its own schedule,** so the last step can take days. Failed steps are retried.
+
+## The interview answer
+- **Saga pattern:** a long business transaction is a chain of local steps, each with a compensating action, coordinated by an orchestrator or by events.
+
+**Words to say:** saga, compensating transaction, orchestration, idempotent retry, status tracking.
+
+## Follow-up questions
+
+**What if the refund call is retried and runs twice?**
+Use an idempotency key per refund, so the gateway processes it once.
+
+**Orchestration or choreography?**
+An orchestrator is easier to follow and debug. Choreography, where services react to events, couples them less, but the flow is harder to see.
+
+*Simplified, the classic interview answer, not any company's confirmed design.*

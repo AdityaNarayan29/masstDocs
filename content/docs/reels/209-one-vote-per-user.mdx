@@ -1,0 +1,42 @@
+---
+title: "#209 · Tapped vote twice, counted once?"
+description: Unique key plus idempotent write. Each vote is stored under (poll, user), the database refuses a second row with the same key, and the count grows only on new keys.
+reel: 209
+related:
+  - /sd/design-patterns/idempotency
+  - /sd/system-components/db
+  - /sd/fundamentals/strong-consistency
+---
+
+> **Ek line yaad rakho:** Ginti button ki nahi, user ki hoti hai.
+
+## The problem
+Remembering "already voted" on the phone fails as soon as someone reinstalls the app or picks up another phone. Retries after a network error can also send the same vote twice.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    V["Vote (poll, user)"] --> DB{"Unique key exists?"}
+    DB -- "No" --> W["Insert row, count +1"]
+    DB -- "Yes" --> X["Already there, count unchanged"]
+```
+
+1. **Each vote is stored under the pair (poll, user),** and that pair is a unique key.
+2. **A second vote with the same pair is refused** by the database.
+3. **The count grows only on a new pair,** so retries and double taps are safe.
+
+## The interview answer
+- **Unique constraint + idempotent write:** let the database enforce one vote per user, instead of trusting the client.
+
+**Words to say:** unique key, idempotency, server-side dedupe, retry-safe.
+
+## Follow-up questions
+
+**Lakhs of votes per second: does the unique check become a bottleneck?**
+Shard by poll or by user, so each shard enforces uniqueness for its own keys, and keep the counter separately (for example, sharded counters).
+
+**Can a user change their vote?**
+Yes. Update the existing row for that pair, and adjust the two option counts in the same transaction.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

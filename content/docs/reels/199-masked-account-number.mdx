@@ -1,0 +1,45 @@
+---
+title: "#199 · Why doesn't the bank SMS show your full number?"
+description: Data masking. The full account number lives in one protected system; everything else sees only the last four digits, and unmasking needs permission and leaves a record.
+reel: 199
+related:
+  - /sd/security/encryption
+  - /sd/security/authorization
+  - /sd/observability/logging
+---
+
+> **Ek line yaad rakho:** Jitna kaam utna hi dikhao, baaki chhupa ke rakho.
+
+## The problem
+An account number shows up in SMS, logs, support screens and emails. Every copy is a place it can leak from. Most of those places only need to know *which* account, not the full number.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    V["Protected store: full number"] --> M["Masking step: keep last 4"]
+    M --> SMS["SMS"]
+    M --> LOG["Logs"]
+    M --> SUP["Support screen"]
+    SUP -. "special permission" .-> V
+    V --> A["Audit record for every unmask"]
+```
+
+1. **The full number stays in one protected system.**
+2. **Before data leaves it, the number is masked** to the last four digits (XXXX1234).
+3. **Unmasking needs a separate permission,** and every unmask is written to an audit log.
+
+## The interview answer
+- **Data masking + least privilege:** show only what each screen needs, keep the full value in one place, and make every full view permissioned and audited.
+
+**Words to say:** data masking, least privilege, audit log, PII.
+
+## Follow-up questions
+
+**Is masking the same as encryption?**
+No. Encryption protects stored data and can be reversed with a key. Masking hides most of the value in places that should never need the full one.
+
+**How do you stop full numbers leaking into logs by accident?**
+Mask in a shared logging library, and scan logs for number patterns so any leak is caught.
+
+*Simplified, the classic interview answer, not any bank's confirmed design.*

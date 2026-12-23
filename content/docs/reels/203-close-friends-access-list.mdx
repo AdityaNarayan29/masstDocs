@@ -1,0 +1,44 @@
+---
+title: "#203 · How does a story reach only five friends?"
+description: Access control lists. One story, one attached list of who may see it, checked on the server every time someone opens it.
+reel: 203
+related:
+  - /sd/security/authorization
+  - /sd/case-studies/instagram
+  - /sd/case-studies/news-feed
+---
+
+> **Ek line yaad rakho:** Story ek hai, darwaze pe naam ki list hai.
+
+## The problem
+Making a separate copy of the story for each allowed friend wastes storage. Hiding it in the app alone isn't safe either, because anyone who calls the API directly could still fetch it.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["Viewer opens stories"] --> S["Server"]
+    S --> A{"Viewer in the story's list?"}
+    A -- "Yes" --> F["Story appears in feed"]
+    A -- "No" --> N["Story never sent"]
+    L["Owner edits the list"] --> A
+```
+
+1. **One story, one list** of user IDs that may view it.
+2. **The server checks the list on every read,** before the story is put into a viewer's feed.
+3. **Changing the list changes the next check.** No copies need to be updated.
+
+## The interview answer
+- **Access control list checked at read time:** authorization lives on the server, next to the data, not in the client.
+
+**Words to say:** ACL, authorization, server-side check, read-time filtering.
+
+## Follow-up questions
+
+**Checking a list on every read sounds slow. How do you keep it fast?**
+Keep the list as a set in a fast store or cache, so membership is a single lookup.
+
+**What if someone is removed after they already saw the story?**
+Future reads are blocked. What they already saw can't be pulled back, so the UI should say so.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

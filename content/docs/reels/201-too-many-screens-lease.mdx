@@ -1,0 +1,46 @@
+---
+title: "#201 · Why did the video stop on the third phone?"
+description: Concurrent-stream limits with leases and heartbeats. Each screen holds a short lease it keeps renewing; dead screens expire and free their slot.
+reel: 201
+related:
+  - /sd/building-blocks/heartbeat
+  - /sd/building-blocks/distributed-locking
+  - /sd/case-studies/netflix
+---
+
+> **Ek line yaad rakho:** Jo zinda hai, wahi gina jaata hai.
+
+## The problem
+A plan allows two screens at once. If the server just counts "play" and "stop" events, it breaks the first time a phone dies without sending "stop". That screen would be counted forever.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Press play"] --> L["Server grants a short lease"]
+    L --> H["App sends heartbeat every few seconds"]
+    H --> L
+    H -- "stops" --> X["Lease expires, slot freed"]
+    N["New screen"] --> C{"Live leases < limit?"}
+    C -- "Yes" --> L
+    C -- "No" --> B["Too many screens"]
+```
+
+1. **Play gets a lease** that lasts only a short time.
+2. **The app renews it with heartbeats.**
+3. **No heartbeat means the lease expires** by itself. A new screen is allowed only if the live leases are under the limit.
+
+## The interview answer
+- **Lease + heartbeat:** hold resources with a time limit and renew them while alive, so crashes clean up on their own.
+
+**Words to say:** lease, heartbeat, TTL, concurrency limit.
+
+## Follow-up questions
+
+**How long should the lease be?**
+A few heartbeat intervals. If it is too short, network blips kick people out; if it is too long, a dead screen blocks a slot.
+
+**Where do you store leases so every server sees them?**
+In a shared store with TTL support, for example a key per lease that expires automatically.
+
+*Simplified, the classic interview answer, not any streaming app's confirmed design.*

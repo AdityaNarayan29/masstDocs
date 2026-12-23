@@ -1,0 +1,44 @@
+---
+title: "#202 · Message deleted, but a trace stays?"
+description: Tombstones. Deleting sends a delete event to every device, and a small marker stays so a sync can't bring the message back.
+reel: 202
+related:
+  - /sd/case-studies/whatsapp
+  - /sd/fundamentals/eventual-consistency
+  - /sd/design-patterns/event-sourcing
+---
+
+> **Ek line yaad rakho:** Mitana bhi ek message hai, jo sabko pahunchna chahiye.
+
+## The problem
+The message is already on many phones, and some are offline. If the server simply forgets the message, an offline phone that syncs later still has it. Or worse, it uploads it back.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    D["Delete for everyone"] --> E["Delete event"]
+    E --> T["Tombstone replaces the message"]
+    E --> P1["Online phone: removes now"]
+    E --> P2["Offline phone: removes when it reconnects"]
+    T --> S["Sync never restores it"]
+```
+
+1. **Delete is a new event,** not a silent erase.
+2. **The message is replaced by a small tombstone** ("This message was deleted").
+3. **Every phone applies the event in its turn,** including phones that come online later.
+
+## The interview answer
+- **Tombstone:** represent a delete as data, so replicas and offline devices agree that the item is gone.
+
+**Words to say:** tombstone, delete event, replica sync, eventual consistency.
+
+## Follow-up questions
+
+**Do tombstones stay forever?**
+No. They can be garbage-collected after every device has seen them, or after a safe time window.
+
+**Why not just send "delete" and keep nothing?**
+A device that missed the delete would think the message is new and sync it back.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

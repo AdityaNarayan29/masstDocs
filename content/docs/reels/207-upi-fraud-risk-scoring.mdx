@@ -1,0 +1,49 @@
+---
+title: "#207 · More UPI fraud in 8 months than all of last year? (21 Dec 2026)"
+description: A Lok Sabha reply says UPI fraud cases from April to November FY27 already passed all of FY26. How real-time risk scoring checks a payment in about a second.
+reel: 207
+related:
+  - /sd/ai/eval/observability
+  - /sd/building-blocks/rate-limiting
+  - /sd/case-studies/stripe
+---
+
+> **Ek line yaad rakho:** Paisa jaane se pehle, sawaal poochho.
+
+## What happened
+- **Lok Sabha written reply by the MoS Finance, 21 Dec 2026** ([Inc42](https://inc42.com/buzz/upi-frauds-cross-fy26-tally-in-eight-months-of-fy27/)):
+  - April–November FY27: 19.45 lakh UPI fraud cases (₹1,701.29 Cr).
+  - All of FY26: 17.25 lakh cases (₹1,300.4 Cr).
+- The reply says NPCI gives banks an AI/ML-based fraud monitoring solution that raises alerts and can decline suspicious transactions.
+- These are reported fraud cases, where people were tricked into paying. This is not a hack of UPI.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Payment request"] --> S["Signals: new device, new payee, unusual amount, many payments fast"]
+    S --> R["Risk score"]
+    R -- "low" --> OK["Approve"]
+    R -- "medium" --> C["Extra check"]
+    R -- "high" --> X["Decline"]
+```
+
+1. **Before money moves, signals are collected** about the device, the payee, the amount and recent activity.
+2. **They are combined into one score.**
+3. **Low passes, medium gets an extra check, high is declined.**
+
+## The interview answer
+- **Real-time risk scoring:** a low-latency scoring service on the payment path, with thresholds that decide whether to allow, challenge or block.
+- **Why not just block big payments?** Fraud also happens in small amounts, and hard limits stop genuine users.
+
+**Words to say:** risk score, feature signals, thresholds, false positives, step-up check.
+
+## Follow-up questions
+
+**How do you keep scoring fast?**
+Precompute features such as "payments in the last hour" in a fast store, so the score needs only lookups and one model call.
+
+**What if the scoring service is down?**
+Decide a safe fallback in advance, for example simple rules and lower limits, so payments don't stop completely.
+
+*Simplified, the classic interview answer, not NPCI's or any bank's confirmed design. Not affiliated with NPCI or any bank.*

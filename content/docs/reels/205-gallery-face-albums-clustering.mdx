@@ -1,0 +1,43 @@
+---
+title: "#205 · The gallery made Mummy's album by itself?"
+description: Face embeddings and clustering. Each face becomes a list of numbers, similar faces land close together, and each close group becomes an album.
+reel: 205
+related:
+  - /sd/ai/retrieval/embeddings
+  - /sd/case-studies/google-drive
+---
+
+> **Ek line yaad rakho:** Naam tum do, pehchaan numbers karte hain.
+
+## The problem
+Comparing every photo with every other photo pixel by pixel is slow. It also fails as soon as the light, the angle or the age changes.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Photo"] --> D["Find faces"]
+    D --> E["Face → embedding (list of numbers)"]
+    E --> C["Cluster nearby embeddings"]
+    C --> A["Each cluster = one album"]
+    N["You name one cluster"] --> A
+```
+
+1. **Each face is turned into an embedding,** a list of numbers. Faces of the same person get similar numbers.
+2. **Nearby embeddings are grouped (clustered),** and each group becomes an album.
+3. **You name a group once.** A new photo just finds its nearest group.
+
+## The interview answer
+- **Embeddings + clustering:** map items into a vector space where distance means similarity, then group them by distance.
+
+**Words to say:** embedding, vector, similarity, clustering, nearest neighbour.
+
+## Follow-up questions
+
+**What if two different people end up in one cluster?**
+Let the user split or merge clusters, and tighten the distance threshold.
+
+**Can this run on the phone?**
+Yes. Many galleries compute embeddings on the device, which also keeps the face data private.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

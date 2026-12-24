@@ -1,0 +1,48 @@
+---
+title: "#214 · Video uploaded, so why 'processing'?"
+description: A transcoding pipeline. The upload goes into storage, a job enters a queue, the video is split into chunks that workers convert in parallel into several resolutions, and the copies are stitched and published.
+reel: 214
+related:
+  - /sd/case-studies/youtube
+  - /sd/building-blocks/task-queues
+  - /sd/building-blocks/cdn
+---
+
+> **Ek line yaad rakho:** Ek upload, bahut saari copies, har phone ke liye.
+
+## The problem
+One original file can't play well everywhere: phones on slow data need small versions, TVs need large ones, and converting a long video on one machine takes too long.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["Upload original"] --> Q["Queue: transcode job"]
+    Q --> C["Split into chunks"]
+    C --> W1["Worker"]
+    C --> W2["Worker"]
+    C --> W3["Worker"]
+    W1 --> O["Copies: 240p … 1080p"]
+    W2 --> O
+    W3 --> O
+    O --> CDN["Publish to CDN"]
+```
+
+1. **Store the original, queue a job.**
+2. **Split into chunks;** workers transcode them in parallel.
+3. **Stitch, publish** every resolution; the player picks one.
+
+## The interview answer
+- **Async pipeline:** queue + parallel workers + multiple renditions.
+
+**Words to say:** transcoding, job queue, chunked parallel processing, renditions, CDN.
+
+## Follow-up questions
+
+**A worker crashes halfway. What happens?**
+The chunk's job isn't acknowledged, so the queue hands it to another worker (retry with idempotent output names).
+
+**How do you show the video sooner?**
+Publish a low resolution first, add higher ones as they finish.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

@@ -1,0 +1,44 @@
+---
+title: "#210 · The bank's email went straight to spam?"
+description: SPF, DKIM and DMARC. The receiving server checks that the sending server is allowed for the domain, that the DKIM signature matches the domain's public key, and follows the domain's DMARC policy.
+reel: 210
+related:
+  - /sd/security/authentication
+  - /sd/building-blocks/dns
+  - /sd/security/encryption
+---
+
+> **Ek line yaad rakho:** Naam koi bhi likhe, signature nakli nahi banta.
+
+## The problem
+Anyone can type any "From" name in an email. If inboxes trusted that name, every scammer could pretend to be your bank.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    M["Email arrives (From: bank.example)"] --> S{"SPF: is this server allowed for the domain? (DNS)"}
+    S --> D{"DKIM: does the signature match the domain's public key? (DNS)"}
+    D --> P{"DMARC: what does the domain say to do on failure?"}
+    P -- "pass" --> I["Inbox"]
+    P -- "fail" --> X["Spam or reject"]
+```
+
+1. **SPF (RFC 7208):** the domain publishes in DNS which servers may send its mail.
+2. **DKIM (RFC 6376):** the sending server signs the email with a private key; the public key sits in the domain's DNS.
+3. **DMARC (RFC 7489):** the domain tells receivers what to do when SPF/DKIM fail (none, quarantine, reject).
+
+## The interview answer
+- **Authenticate the domain, not the display name:** SPF + DKIM + DMARC, all published in DNS.
+
+**Words to say:** SPF, DKIM signature, DMARC policy, DNS TXT records, domain alignment.
+
+## Follow-up questions
+
+**An email is forwarded and SPF fails. Why does it still pass?**
+DKIM signs the content, not the path, so the signature survives forwarding when the message isn't modified.
+
+**Does passing all three mean the email is safe?**
+No. It only proves the domain is genuine. A scammer can pass all three for a lookalike domain, so spam filters still score content and reputation.
+
+*Simplified, the classic interview answer. Standards: RFC 7208 / 6376 / 7489.*

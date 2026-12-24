@@ -1,0 +1,45 @@
+---
+title: "#211 · Daily backup, but so little data?"
+description: Incremental backup with a manifest. Files are split into chunks identified by their hash; each backup uploads only chunks the server doesn't have and saves a manifest that lists every chunk.
+reel: 211
+related:
+  - /sd/case-studies/dropbox-sign
+  - /sd/case-studies/google-drive
+  - /sd/dsa/patterns/arrays-strings/hashing
+---
+
+> **Ek line yaad rakho:** Sab dobara mat bhejo, bas jo badla.
+
+## The problem
+Uploading the whole phone every night wastes data, battery and storage, because almost nothing changed since yesterday.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    F["Files"] --> C["Split into chunks, hash each"]
+    C --> Q{"Server already has this hash?"}
+    Q -- "Yes" --> SK["Skip"]
+    Q -- "No" --> UP["Upload chunk"]
+    SK --> MF["Save manifest: list of chunk hashes"]
+    UP --> MF
+```
+
+1. **Chunk and hash** every file.
+2. **Upload only new chunks;** the server keeps one copy per hash.
+3. **Each backup is a manifest** listing its chunks, so any day can be restored in full.
+
+## The interview answer
+- **Content-addressed chunks + per-snapshot manifest:** incremental upload, full restore.
+
+**Words to say:** incremental backup, chunking, content hash, deduplication, manifest, snapshot.
+
+## Follow-up questions
+
+**One byte changes at the start of a big file. Do all chunks change?**
+With fixed-size chunks, yes. Content-defined chunking (boundaries chosen by a rolling hash) keeps most chunks the same.
+
+**How do you delete old backups safely?**
+Reference-count chunks across manifests and delete a chunk only when no manifest uses it.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

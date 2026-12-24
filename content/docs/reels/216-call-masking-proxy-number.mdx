@@ -1,0 +1,43 @@
+---
+title: "#216 · Where is the delivery partner's real number?"
+description: Number masking with a proxy number pool. Each order gets a temporary virtual number; the call goes to the telephony service, which looks up the order and bridges the call to the real number, and the mapping expires after delivery.
+reel: 216
+related:
+  - /sd/lld/patterns/structural/proxy
+  - /sd/security/authorization
+  - /sd/lld/case-studies/food-delivery
+---
+
+> **Ek line yaad rakho:** Baat poori hoti hai, number kisi ka nahi jaata.
+
+## The problem
+Showing real phone numbers to strangers leaks privacy for both customers and delivery partners, long after the order is done.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Customer dials virtual number"] --> T["Telephony service"]
+    T --> M{"Mapping: virtual number + caller → order"}
+    M --> R["Bridge to partner's real number"]
+    M -.-> X["After delivery: mapping expires"]
+```
+
+1. **Assign a number from a pool** to the order (pool reused across orders).
+2. **Look up the mapping** when a call comes in, bridge it.
+3. **Expire the mapping** when the order ends.
+
+## The interview answer
+- **Proxy number pool + mapping with TTL:** nobody sees a real number.
+
+**Words to say:** number masking, virtual number pool, call bridging, mapping TTL.
+
+## Follow-up questions
+
+**The pool is smaller than the number of live orders. How?**
+A number only has to be unique per caller: the pair (caller, virtual number) picks the order.
+
+**What about calls after delivery?**
+The mapping is gone, so the call goes to a support message instead of a person.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

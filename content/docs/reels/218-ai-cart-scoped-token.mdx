@@ -1,0 +1,45 @@
+---
+title: "#218 · The AI filled the cart, but you paid? (22 Dec 2026)"
+description: Account linking with a scoped token. Google's Connected Apps in Gemini and AI Mode (India, reports of 22 Dec) let the AI fill your cart on partner apps, while checkout happens on the partner's app.
+reel: 218
+related:
+  - /sd/security/authorization
+  - /sd/security/api-security
+  - /sd/ai/agents/tool-use
+---
+
+> **Ek line yaad rakho:** AI ko chaabi do, poora ghar nahi.
+
+## What happened
+- Reports on 22 Dec 2026 said Google rolled out Connected Apps in AI Mode in Search and the Gemini app in India, with 8 partners (including bigbasket, Swiggy Instamart and Zepto). It is opt-in, the first connection uses Google Account Linking, and grocery checkout redirects to the partner's app or website ([Adgully](https://www.adgully.com/post/25354/google-rolls-out-connected-apps-in-ai-mode-search-and-gemini-app-in-india), [The Mobile Indian](https://themobileindian.com/news/google-launches-connected-apps-in-ai-mode-in-search-and-gemini-app-in-india)).
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["You approve once"] --> T["Token issuer"]
+    T --> K["Scoped token: search + cart only"]
+    K --> AI["AI assistant"]
+    AI --> P["Partner app: fill cart"]
+    P --> C["Checkout on the partner app: you pay"]
+    U -.->|"disconnect"| X["Token revoked"]
+```
+
+1. **First link asks you** and issues a token with a narrow scope.
+2. **The AI uses only that token,** so it can search and fill the cart, not pay.
+3. **Disconnect in account settings** revokes the token.
+
+## The interview answer
+- **Delegated access with least privilege:** OAuth-style account linking, scoped tokens, revocation.
+
+**Words to say:** account linking, OAuth scopes, least privilege, token revocation.
+
+## Follow-up questions
+
+**Why not give the AI your password?**
+A password allows everything, including payment, and can't be limited or revoked without changing it everywhere.
+
+**How do you stop a token from living forever?**
+Short-lived access tokens plus a refresh token that is revoked on disconnect.
+
+*Simplified, the classic interview answer, not Google's confirmed design.*

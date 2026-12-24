@@ -1,0 +1,44 @@
+---
+title: "#217 · Digi Yatra: face at the gate, how does it match? (22 Dec 2026)"
+description: 1:1 face matching with the data kept on your phone. Digi Yatra says 12.5 crore+ journeys in 2026. The gate compares your face with one shared record, not with crores of faces.
+reel: 217
+related:
+  - /sd/security/authentication
+  - /sd/security/encryption
+  - /sd/fundamentals/scalability
+---
+
+> **Ek line yaad rakho:** Crore mein dhoondho mat, bas ek se milao.
+
+## What happened
+- The Digi Yatra Foundation said there were more than 12.5 crore journeys in 2026, up 62% from 7.7 crore, with 2.9 crore users across 41 airports (statement via IANS, 22 Dec 2026: [MENAFN](https://menafn.com/1112150596/Digi-Yatra-Passenger-Journeys-Rise-62-Pc-To-Cross-125-Million-In-2026), [IDTechWire](https://idtechwire.com/indias-digi-yatra-tops-125-million-passenger-journeys-in-2026/)).
+- According to Digi Yatra, the data is encrypted and stored on travellers' devices and shared only with consent.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Phone: encrypted face + boarding pass"] -->|"shared with consent before the flight"| A["Departure airport"]
+    G["Gate camera"] --> M{"1:1 match with that one record"}
+    A --> M
+    M -- "match" --> O["Gate opens"]
+```
+
+1. **Your data stays on your phone,** encrypted.
+2. **Before the flight it is shared** with the departure airport, with your consent.
+3. **The gate does a 1:1 match** against that record instead of searching everyone.
+
+## The interview answer
+- **1:1 verification instead of 1:N search,** data at the edge (device), short-lived sharing.
+
+**Words to say:** 1:1 face verification, on-device storage, consent-based sharing, data minimisation.
+
+## Follow-up questions
+
+**Why is 1:1 better than 1:N here?**
+Fewer false matches and far less compute, and there's no central face database to protect.
+
+**What happens to the shared copy after the flight?**
+In this design it is deleted after a short window; the long-term copy lives only on the phone.
+
+*Simplified, the classic interview answer. The gate flow is not Digi Yatra's confirmed design.*

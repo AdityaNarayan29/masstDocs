@@ -1,0 +1,43 @@
+---
+title: "#220 · Closed the form, reopened it, everything filled?"
+description: Draft autosave. Every change is saved in the browser's local storage at once, and a debounced save sends the draft to the server a moment after you stop typing.
+reel: 220
+related:
+  - /sd/building-blocks/write-behind
+  - /sd/building-blocks/rate-limiting
+  - /sd/fundamentals/eventual-consistency
+---
+
+> **Ek line yaad rakho:** Turant browser mein, aaram se server pe.
+
+## The problem
+Saving to the server on every keystroke floods it with requests, but saving only on "Submit" loses everything when the tab closes.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    K["Keystroke"] --> L["Save to local storage (instant)"]
+    K --> D["Debounce: wait until typing stops"]
+    D --> S["Send draft to server"]
+    O["Form reopened"] --> R["Restore newest draft (local or server)"]
+```
+
+1. **Write locally on every change;** it is instant and works offline.
+2. **Debounce server saves,** so one request covers many keystrokes.
+3. **Restore the newest draft** when the form opens, on any device.
+
+## The interview answer
+- **Local-first draft + debounced sync** (write-behind for drafts).
+
+**Words to say:** autosave, local storage, debouncing, write-behind, draft versioning.
+
+## Follow-up questions
+
+**Two tabs editing the same draft?**
+Keep a version or timestamp with each save and keep the newest (or warn the user).
+
+**Sensitive fields like card numbers?**
+Never store them in drafts; exclude them from autosave.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

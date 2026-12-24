@@ -1,0 +1,44 @@
+---
+title: "#219 · Why can't anyone guess a coupon code?"
+description: High-entropy random codes, stored hashed, with attempt limits. Codes come from a secure random generator over a big alphabet, the server stores only their hashes, and wrong tries per account or device are counted and blocked.
+reel: 219
+related:
+  - /sd/building-blocks/rate-limiting
+  - /sd/security/api-security
+  - /sd/dsa/patterns/arrays-strings/hashing
+---
+
+> **Ek line yaad rakho:** Code random rakho, aur galat koshishein gino.
+
+## The problem
+Codes like SALE100, SALE101 are easy to guess in order, and a script can try thousands per minute.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    G["Secure random generator"] --> C["Long code from a big alphabet"]
+    C --> H["Store only hash(code)"]
+    U["User tries a code"] --> R{"Attempts left?"}
+    R -- "yes" --> V{"hash matches?"}
+    R -- "no" --> B["Blocked for a while"]
+```
+
+1. **Generate codes randomly** (not in sequence) with enough length.
+2. **Store hashes,** so a leaked table doesn't leak codes.
+3. **Count wrong attempts** per account/device/IP and block after a few.
+
+## The interview answer
+- **Entropy + hashed storage + rate limiting.**
+
+**Words to say:** entropy, CSPRNG, keyspace, hashed storage, attempt limits.
+
+## Follow-up questions
+
+**How long should a code be?**
+Long enough that the keyspace divided by allowed guesses makes a hit practically impossible.
+
+**One code per user, but it's shared on social media?**
+Bind redemption to the account and allow one use per code.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

@@ -1,0 +1,43 @@
+---
+title: "#212 · The app opened in Hindi by itself?"
+description: Locale plus string files plus fallback. The app reads the phone's language (or the Accept-Language header on the web), loads the matching string file, and falls back to a default for any missing string.
+reel: 212
+related:
+  - /sd/communication/http
+  - /sd/building-blocks/cdn
+  - /sd/lld/patterns/behavioral/strategy
+---
+
+> **Ek line yaad rakho:** App ek hi rehta hai, bas bhasha tumhari.
+
+## The problem
+Building a separate app for every language is impossible to maintain, and hard-coding text means every new language needs a new release.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Phone language: hi-IN"] --> L{"strings_hi-IN?"}
+    L -- "no" --> H{"strings_hi?"}
+    H -- "yes" --> S["Show Hindi text"]
+    H -- "missing key" --> E["Fallback: English string"]
+```
+
+1. **Read the locale** from the device settings (web: the Accept-Language header, RFC 9110).
+2. **Load the string file** for that locale; the code only uses keys.
+3. **Fall back** from region to language to the default for any missing string.
+
+## The interview answer
+- **Externalised strings + locale negotiation + fallback chain.**
+
+**Words to say:** locale, i18n, string resources, Accept-Language, fallback chain.
+
+## Follow-up questions
+
+**How do you add a language without an app update?**
+Download string bundles from the server (cached), keyed by locale and version.
+
+**What about dates and numbers?**
+Format them with the locale's rules (lakh/crore grouping, date order) instead of storing formatted text.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

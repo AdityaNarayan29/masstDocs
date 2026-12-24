@@ -1,0 +1,43 @@
+---
+title: "#213 · How does Skip Intro know the exact second?"
+description: Repeated segment detection plus markers. A processing job compares episodes of a season, finds the stretch that repeats, and stores its start and end as markers that the player reads.
+reel: 213
+related:
+  - /sd/case-studies/netflix
+  - /sd/case-studies/youtube
+  - /sd/building-blocks/task-queues
+---
+
+> **Ek line yaad rakho:** Jo har episode mein same hai, wahi intro hai.
+
+## The problem
+Someone could mark every intro by hand, but there are thousands of episodes, and intros move around between episodes.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    E["Episodes of a season"] --> J["Offline job: fingerprint audio/video"]
+    J --> R["Find the segment that repeats"]
+    R --> M["Store markers: start, end"]
+    M --> P["Player shows 'Skip Intro' between them"]
+```
+
+1. **Fingerprint** each episode's audio and frames.
+2. **Find the segment** that repeats across episodes.
+3. **Save start/end markers** with the episode metadata; the player only reads them.
+
+## The interview answer
+- **Precompute offline, serve as metadata:** repeated-segment detection, then markers.
+
+**Words to say:** fingerprinting, repeated segment detection, offline batch job, metadata markers.
+
+## Follow-up questions
+
+**What if detection is wrong for one episode?**
+Keep a manual override per episode that wins over the computed markers.
+
+**Why not detect it on the phone?**
+It would cost battery for every viewer; doing it once on the server serves everyone.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

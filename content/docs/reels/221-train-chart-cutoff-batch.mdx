@@ -1,0 +1,43 @@
+---
+title: "#221 · The chart is prepared, and everyone gets a message at once?"
+description: Cutoff snapshot plus batch job plus queue fan-out. At the cutoff time the bookings are frozen, a batch job allocates berths on that snapshot, and the results go to a queue that sends every passenger's message.
+reel: 221
+related:
+  - /sd/building-blocks/message-queues
+  - /sd/building-blocks/task-queues
+  - /sd/case-studies/notification-system
+---
+
+> **Ek line yaad rakho:** Ek baar ruk ke socho, phir sabko batao.
+
+## The problem
+If berths were reassigned on every booking and cancellation until departure, nobody would know their seat and the system would churn all day.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    B["Bookings + cancellations"] --> S["Cutoff: freeze snapshot"]
+    S --> J["Batch job: allocate berths"]
+    J --> Q["Queue: one message per passenger"]
+    Q --> W["Workers send SMS / app alerts"]
+```
+
+1. **Freeze a snapshot** at the cutoff time.
+2. **Run one batch job** on the snapshot to finalise berths.
+3. **Fan out messages through a queue** so sending scales and retries.
+
+## The interview answer
+- **Snapshot at a cutoff + batch processing + queue-based fan-out.**
+
+**Words to say:** cutoff, snapshot, batch job, fan-out, message queue, retries.
+
+## Follow-up questions
+
+**A cancellation arrives after the cutoff?**
+It goes into the next step (a later chart or the current-booking pool), not into the frozen snapshot.
+
+**SMS gateway is slow?**
+The queue absorbs the burst; workers send at the gateway's rate and retry failures.
+
+*Simplified, the classic interview answer, not IRCTC's confirmed design.*

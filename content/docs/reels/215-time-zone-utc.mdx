@@ -1,0 +1,42 @@
+---
+title: "#215 · One meeting, two cities, two times?"
+description: Store UTC, show local. The server saves every time as UTC; each device converts it to its own time zone (IANA rules, e.g. Dubai UTC+4, India UTC+5:30) only when showing it.
+reel: 215
+related:
+  - /sd/lld/case-studies/meeting-scheduler
+  - /sd/fundamentals/consistency
+  - /sd/system-components/db
+---
+
+> **Ek line yaad rakho:** Ghadi ek rakho, time sabko apna dikhao.
+
+## The problem
+If each person's local time is stored as typed, "5 PM" means different moments in Dubai and Delhi, and comparisons and reminders break.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["Delhi: 5:30 PM IST"] --> U["Store 12:00 UTC"]
+    U --> D["Dubai device: 4:00 PM (UTC+4)"]
+    U --> I["Delhi device: 5:30 PM (UTC+5:30)"]
+```
+
+1. **Convert input to UTC** with the sender's time zone.
+2. **Store and compare in UTC** only.
+3. **Convert to local** on each device using the IANA time zone database.
+
+## The interview answer
+- **Single time base (UTC) + zone-aware display.**
+
+**Words to say:** UTC, IANA tz database, time zone offset, daylight saving, ISO 8601.
+
+## Follow-up questions
+
+**A weekly 9 AM meeting across a daylight-saving change?**
+Store the rule in local time with its zone (9 AM Europe/London) and compute each occurrence, because the UTC moment shifts.
+
+**Why not store the offset like +05:30?**
+Offsets change with daylight saving and law; the zone name keeps the rules.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

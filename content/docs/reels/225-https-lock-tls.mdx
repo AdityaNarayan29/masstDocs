@@ -1,0 +1,48 @@
+---
+title: "#225 · The lock in the browser, what does it mean?"
+description: TLS with certificates. The browser checks who the site is, then both sides make a fresh secret key that is never sent over the network.
+reel: 225
+related:
+  - /sd/security/encryption
+  - /sd/communication/http
+  - /sd/security/api-security
+---
+
+> **Ek line yaad rakho:** Pehle pehchaan pakki, phir baat pakki.
+
+## The problem
+On public Wi-Fi anyone on the path can read or change plain HTTP traffic, and a fake site can pretend to be your bank.
+
+## How it works (simplified)
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant S as Website
+    B->>S: hello
+    S->>B: certificate signed by a trusted CA
+    B->>B: check signature + name matches the site
+    B->>S: key exchange share
+    S->>B: key exchange share
+    Note over B,S: both derive the same session key (never sent)
+    B->>S: encrypted traffic
+```
+
+1. **Identity first:** the certificate is signed by a certificate authority the browser trusts, and the name must match the site.
+2. **Key exchange:** both sides derive the same session key without ever sending it.
+3. **Everything after is encrypted** with that key.
+
+## The interview answer
+- **TLS: certificate-based authentication + (EC)DHE key exchange + symmetric encryption.**
+
+**Words to say:** TLS, certificate, certificate authority, handshake, key exchange, session key.
+
+## Follow-up questions
+
+**The lock means the site is safe?**
+No. It means the connection is private and the name is verified, not that the site is honest.
+
+**What is forward secrecy?**
+Each session uses a fresh key, so a stolen server key can't decrypt old traffic.
+
+*Simplified. Standard: TLS 1.3, RFC 8446.*

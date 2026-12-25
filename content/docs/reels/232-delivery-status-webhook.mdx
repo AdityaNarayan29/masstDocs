@@ -1,0 +1,46 @@
+---
+title: "#232 · Out for delivery, on every app at once?"
+description: Webhooks. The courier calls the shopping app's URL the moment the status changes, instead of the shopping app asking every minute.
+reel: 232
+related:
+  - /sd/communication/webhooks
+  - /sd/design-patterns/retry
+  - /sd/design-patterns/idempotency
+---
+
+> **Ek line yaad rakho:** Baar baar mat poochho, badle toh bata dena.
+
+## The problem
+The shopping app and the courier are different companies. If the shopping app polled the courier every minute for lakhs of orders, most answers would be "no change" and both sides would waste servers.
+
+## How it works (simplified)
+
+```mermaid
+sequenceDiagram
+    participant Shop as Shopping app
+    participant Courier as Courier system
+    Shop->>Courier: register webhook URL (once)
+    Note over Courier: rider picks up the parcel
+    Courier->>Shop: POST event: out_for_delivery (signed)
+    Shop->>Shop: verify signature, update order
+    Shop-->>Courier: 200 OK (else courier retries)
+```
+
+1. **Register a URL once** with the courier.
+2. **On every status change**, the courier sends an event to that URL.
+3. **Signature + retries:** the shop verifies the event is real; the courier retries until it gets a success.
+
+## The interview answer
+- **Webhooks (push) instead of polling, with signed events, retries and idempotent handling.**
+
+**Words to say:** webhook, polling, callback URL, signature, retry, idempotency.
+
+## Follow-up questions
+
+**The same event arrives twice?**
+Handle it idempotently using the event ID, so the second copy changes nothing.
+
+**The shop's server is down?**
+The courier retries with backoff; the shop can also fetch missed events later.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

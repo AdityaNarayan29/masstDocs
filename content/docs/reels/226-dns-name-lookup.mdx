@@ -1,0 +1,44 @@
+---
+title: "#226 · You typed a name, how was the website found?"
+description: DNS. A tree of servers (root → .dev → masst.dev) turns a name into an IP address, and every answer is cached for its TTL.
+reel: 226
+related:
+  - /sd/building-blocks/dns
+  - /sd/building-blocks/cache-strategies
+  - /sd/building-blocks/cdn
+---
+
+> **Ek line yaad rakho:** Naam yaad rakho, number DNS yaad rakhega.
+
+## The problem
+Computers connect by IP address, but people remember names. One central phonebook for every name on the internet would be too big and too slow.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["Browser: masst.dev?"] --> R["Resolver (ISP / router cache)"]
+    R --> Root["Root server: ask .dev"]
+    R --> T[".dev server: ask masst.dev's name server"]
+    R --> A["masst.dev name server: IP address"]
+    A --> R --> U
+```
+
+1. **Delegation:** root points to the .dev servers, .dev points to masst.dev's name server, which gives the IP.
+2. **Caching:** the phone, the router and the resolver keep each answer for its TTL.
+3. **Repeat lookups are instant** because they come from a cache.
+
+## The interview answer
+- **Hierarchical DNS resolution (root → TLD → authoritative) + caching by TTL.**
+
+**Words to say:** DNS, resolver, root, TLD, authoritative name server, TTL.
+
+## Follow-up questions
+
+**You changed your site's IP and some users still see the old one?**
+Their caches hold the old answer until its TTL runs out.
+
+**Why not one big DNS server?**
+Delegation spreads load and ownership; each domain owner runs its own part.
+
+*Simplified. Standards: RFC 1034 / RFC 1035.*

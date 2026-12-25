@@ -1,0 +1,44 @@
+---
+title: "#224 · The flight lands, and the show is gone?"
+description: Geo-restriction at the CDN edge. The edge maps your IP to a country and checks it against the show's licence list.
+reel: 224
+related:
+  - /sd/building-blocks/cdn
+  - /sd/case-studies/netflix
+  - /sd/building-blocks/reverse-proxy
+---
+
+> **Ek line yaad rakho:** Show wahi, par niyam har desh ke alag.
+
+## The problem
+Streaming rights are sold country by country. The same show can be licensed in India and not in the UAE, so the app must decide per request where you are.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    R["Play request + your IP"] --> E["CDN edge"]
+    E --> G["Geo-IP database: IP → country"]
+    G --> L{"Country on the show's licence list?"}
+    L -->|yes| P["Stream the video"]
+    L -->|no| N["'Not available in your region'"]
+```
+
+1. **Every request carries your IP address.**
+2. **The edge looks the IP up** in a geo-IP database to get a country.
+3. **The edge checks the licence list** for that show and serves it or blocks it.
+
+## The interview answer
+- **Geo-IP lookup at the edge + a per-country licence list (geo-restriction).**
+
+**Words to say:** geo-IP, CDN edge, licensing, region lock, IP to country.
+
+## Follow-up questions
+
+**Why at the edge and not the origin?**
+The check is fast and close to the user, and blocked requests never reach the origin.
+
+**Geo-IP is wrong for some users?**
+It is an estimate; services add signals such as the account's billing country.
+
+*Simplified, the classic interview answer, not any streaming app's confirmed design.*

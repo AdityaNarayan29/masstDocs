@@ -1,0 +1,47 @@
+---
+title: "#227 · Net banking down, but UPI working? (23 Dec 2026)"
+description: Bulkhead isolation. Each channel (net banking, app, UPI) runs in its own compartment, so trouble in one stays there.
+reel: 227
+related:
+  - /sd/design-patterns/bulkhead
+  - /sd/fundamentals/availability
+  - /sd/design-patterns/circuit-breaker
+---
+
+> **Ek line yaad rakho:** Ek kamra doobe, poora jahaz nahi.
+
+## What happened
+- PTI reported on 23 Dec 2026 that Indian Bank's retail and corporate internet banking was "temporarily unavailable due to urgent maintenance activity", for about four days according to customer posts.
+- Around 1.2 crore internet-banking customers were affected. The bank advised customers to use its mobile app, UPI or ATMs.
+- Source: [PTI via ETV Bharat](https://www.etvbharat.com/en/business/indian-bank-faces-massive-internet-banking-outage-1-dot-2-crore-customers-impacted-enn26122302240), 23 Dec 2026. The bank did not report any data loss.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Customers"] --> NB["Net banking compartment"]
+    C --> APP["Mobile app compartment"]
+    C --> UPI["UPI compartment"]
+    NB -. maintenance .-x CORE["Core banking"]
+    APP --> CORE
+    UPI --> CORE
+```
+
+1. **Separate compartments:** each channel has its own servers and connection pools.
+2. **A failure or maintenance stays inside** its compartment.
+3. **The other channels keep reaching** the core banking system.
+
+## The interview answer
+- **Bulkhead pattern: isolate resources per channel so one failure can't sink the rest.**
+
+**Words to say:** bulkhead, fault isolation, blast radius, connection pool, availability.
+
+## Follow-up questions
+
+**What if the core banking system itself goes down?**
+Bulkheads don't help there; you need replication and failover for the core.
+
+**How is this different from a circuit breaker?**
+A bulkhead limits how far damage spreads; a circuit breaker stops calling a failing dependency.
+
+*Simplified, the classic interview answer, not Indian Bank's confirmed design. Not affiliated with Indian Bank.*

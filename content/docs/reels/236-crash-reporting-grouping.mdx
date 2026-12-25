@@ -1,0 +1,44 @@
+---
+title: "#236 · The app crashed, does the developer know?"
+description: Crash reporting with grouping. A small SDK saves the stack trace, uploads it on the next launch, and the server groups identical crashes.
+reel: 236
+related:
+  - /sd/observability/logging
+  - /sd/observability/monitoring
+  - /sd/building-blocks/message-queues
+---
+
+> **Ek line yaad rakho:** User chup rahe, crash phir bhi bolta hai.
+
+## The problem
+Most users never email support when an app crashes. Without data, developers wouldn't know which crash hurts the most people.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["App crashes"] --> S["SDK saves stack trace + model + app version"]
+    S --> U["Next launch: upload report"]
+    U --> I["Crash ingest"]
+    I --> G["Group by stack trace (same place = same group)"]
+    G --> D["Dashboard: biggest group first"]
+```
+
+1. **A reporter SDK inside the app** writes the stack trace, phone model and app version when it crashes.
+2. **On the next launch** the report is uploaded.
+3. **The server groups crashes** that happened in the same place, so lakhs of reports become a few groups, biggest first.
+
+## The interview answer
+- **Client crash reporting + server-side grouping (fingerprinting) by stack trace.**
+
+**Words to say:** crash reporting, stack trace, symbolication, fingerprint, grouping, triage.
+
+## Follow-up questions
+
+**The code is minified or obfuscated?**
+The server uses mapping files (symbolication) to turn addresses back into function names.
+
+**Millions of reports in a bad release?**
+Sample the reports and count the rest, and use the spike to roll back or halt the rollout.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

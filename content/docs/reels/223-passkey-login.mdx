@@ -1,0 +1,48 @@
+---
+title: "#223 · No password, and still logged in?"
+description: Passkeys (WebAuthn / FIDO). The private key stays on your device, the server keeps only the public key, and login is a signed challenge.
+reel: 223
+related:
+  - /sd/security/authentication
+  - /sd/security/encryption
+  - /sd/security/api-security
+---
+
+> **Ek line yaad rakho:** Chaabi phone mein, server ke paas sirf taala.
+
+## The problem
+Passwords get reused, leaked and phished. If the server stores something that works as a login secret, a breach or a fake page can steal it.
+
+## How it works (simplified)
+
+```mermaid
+sequenceDiagram
+    participant D as Your device
+    participant S as Website server
+    Note over D,S: Sign-up: device makes a key pair for this one site
+    D->>S: public key (private key never leaves the device)
+    Note over D,S: Login
+    S->>D: fresh random challenge
+    D->>D: unlock with fingerprint / face, sign the challenge
+    D->>S: signature
+    S->>S: verify with the stored public key
+```
+
+1. **One key pair per site**, made on your device.
+2. **The server stores only the public key**, which is useless to a thief.
+3. **Every login signs a new challenge**, and the key only works on the real site, so phishing pages get nothing.
+
+## The interview answer
+- **Public-key login (WebAuthn / passkeys): challenge–response, keys scoped to the site.**
+
+**Words to say:** passkey, WebAuthn, public key, private key, challenge, phishing-resistant.
+
+## Follow-up questions
+
+**You lose your phone?**
+Passkeys can sync through your platform account, or you sign in with another registered device or a recovery method.
+
+**Why a fresh challenge every time?**
+So an old signature can't be replayed.
+
+*Simplified, based on the W3C WebAuthn and FIDO passkey specs; not any app's confirmed design.*

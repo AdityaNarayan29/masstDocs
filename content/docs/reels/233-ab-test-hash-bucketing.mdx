@@ -1,0 +1,45 @@
+---
+title: "#233 · Your friend's app looks new, yours looks old?"
+description: A/B testing with hashed bucketing. hash(user ID) decides the group, so each user always sees the same design.
+reel: 233
+related:
+  - /sd/dsa/patterns/arrays-strings/hashing
+  - /sd/building-blocks/consistent-hashing
+  - /sd/observability/monitoring
+---
+
+> **Ek line yaad rakho:** Sikka mat uchhalo, user ki ID se poochho.
+
+## The problem
+If the app picked a random design every time it opened, the same user would see both designs, get confused, and the click data would be useless.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["User ID"] --> H["hash(user ID + experiment)"]
+    H --> B{"hash mod 100"}
+    B -->|0-49| A["Design A (old)"]
+    B -->|50-99| N["Design B (new)"]
+    A --> M["Count clicks per group"]
+    N --> M
+```
+
+1. **Hash the user ID** (with the experiment name) to a number.
+2. **The number picks a bucket**, the same one every time.
+3. **Compare clicks** between buckets, and the winning design rolls out.
+
+## The interview answer
+- **A/B testing with deterministic hash-based bucketing.**
+
+**Words to say:** A/B test, bucketing, hash, experiment, control group, statistical significance.
+
+## Follow-up questions
+
+**Why add the experiment name to the hash?**
+So the same users aren't always in group B for every experiment.
+
+**User logs in on a new phone?**
+Same user ID, same hash, same design.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

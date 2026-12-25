@@ -1,0 +1,45 @@
+---
+title: "#234 · HD at home, blurry on the metro?"
+description: Network-aware default quality. The app checks Wi-Fi vs mobile data and data saver before choosing where to start.
+reel: 234
+related:
+  - /sd/case-studies/youtube
+  - /sd/case-studies/netflix
+  - /sd/building-blocks/cdn
+---
+
+> **Ek line yaad rakho:** Speed hi nahi, kiska data hai ye bhi dekho.
+
+## The problem
+Starting every video at the best quality would burn through a mobile data pack, even when the connection is fast. The bill is in the user's name.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S["Play pressed"] --> N{"Wi-Fi or mobile data? Data saver on?"}
+    N -->|Wi-Fi| HD["Start high quality"]
+    N -->|mobile data / saver| LOW["Start low, save the pack"]
+    HD --> ABR["Adaptive bitrate adjusts while playing"]
+    LOW --> ABR
+    U["User setting"] -.overrides.-> N
+```
+
+1. **Check the network type** and data saver before the first chunk.
+2. **On mobile data, start low**; on Wi-Fi, start high.
+3. **Adaptive bitrate** then adjusts with the real speed, and the user's setting always wins.
+
+## The interview answer
+- **Network-aware default quality + adaptive bitrate streaming + user override.**
+
+**Words to say:** adaptive bitrate, metered network, data saver, default policy, quality ladder.
+
+## Follow-up questions
+
+**Fast 5G but the user is on a small pack?**
+The network type and data saver drive the default, not speed alone.
+
+**Where do the different qualities come from?**
+The video is encoded into several qualities in advance, and the CDN serves the chosen one.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

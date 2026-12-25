@@ -1,0 +1,43 @@
+---
+title: "#222 · Photo on the phone, late on the laptop?"
+description: Sync with an append-only change log and a per-device cursor. Each device asks only for the changes after the last one it saw.
+reel: 222
+related:
+  - /sd/case-studies/google-drive
+  - /sd/fundamentals/eventual-consistency
+  - /sd/design-patterns/event-sourcing
+---
+
+> **Ek line yaad rakho:** Sab mat maango, bas wahan se jahan chhoda.
+
+## The problem
+If every device downloaded the full photo list on every sync, the laptop would waste data and time, and still miss changes made in between.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Phone uploads a photo"] --> L["Server change log: #1041, #1042 ..."]
+    L --> C{"Laptop cursor = #1041"}
+    C --> D["Send only changes after #1041"]
+    D --> M["Laptop moves cursor to #1042"]
+```
+
+1. **Every change is appended** to a log with an increasing sequence number.
+2. **Each device remembers its cursor**, the last number it read.
+3. **When online, a device asks for changes after its cursor**, applies them, and moves the cursor forward.
+
+## The interview answer
+- **Append-only change log + per-device cursor (sync token), pull only the delta.**
+
+**Words to say:** change log, sequence number, cursor, sync token, delta sync.
+
+## Follow-up questions
+
+**The laptop was offline for months?**
+If the log was trimmed past its cursor, it does one full resync and gets a fresh cursor.
+
+**Two devices edit the same item?**
+You need a conflict rule on top, such as last writer wins or keeping both versions.
+
+*Simplified, the classic interview answer, not any photo app's confirmed design.*

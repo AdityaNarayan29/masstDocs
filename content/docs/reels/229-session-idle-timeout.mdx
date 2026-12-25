@@ -1,0 +1,45 @@
+---
+title: "#229 · Stopped for five minutes, and the session expired?"
+description: Idle timeout plus absolute timeout. The server tracks your last request and also caps how long any login lives.
+reel: 229
+related:
+  - /sd/security/authentication
+  - /sd/building-blocks/cache-strategies
+  - /sd/security/api-security
+---
+
+> **Ek line yaad rakho:** Ruke toh band, zyaada chale toh bhi band.
+
+## The problem
+If a bank login stayed alive all day, anyone who picked up an unlocked phone or a cyber-cafe PC could send money.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    R["Every request"] --> S["Session store: last seen + created at"]
+    S --> I{"Idle longer than the limit?"}
+    I -->|yes| E["Session ended → login again"]
+    I -->|no| A{"Older than the absolute limit?"}
+    A -->|yes| E
+    A -->|no| OK["Request allowed, last seen updated"]
+```
+
+1. **Idle timeout:** every request updates the session's last-seen time; no activity for a few minutes ends it.
+2. **Absolute timeout:** even an active session must log in again after a fixed limit.
+3. **Sensitive sites keep both short**; games and social apps keep them long.
+
+## The interview answer
+- **Server-side sessions with an idle (sliding) timeout and an absolute timeout.**
+
+**Words to say:** session, idle timeout, absolute timeout, sliding expiration, session store.
+
+## Follow-up questions
+
+**Where do you keep sessions for millions of users?**
+In a fast shared store (for example an in-memory cache) with a TTL on each key.
+
+**User is filling a long form?**
+Warn before expiry and let them extend, or autosave the draft.
+
+*Simplified, the classic interview answer (OWASP session guidance), not any bank's confirmed design.*

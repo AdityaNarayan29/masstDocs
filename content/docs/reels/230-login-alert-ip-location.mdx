@@ -1,0 +1,45 @@
+---
+title: "#230 · A new login, and they even know the city?"
+description: Login risk signals. The server estimates a city from the IP address, fingerprints the device and compares both with what it knows.
+reel: 230
+related:
+  - /sd/security/authentication
+  - /sd/security/api-security
+  - /sd/observability/monitoring
+---
+
+> **Ek line yaad rakho:** Pata nahi kaun, par itna pata ki naya.
+
+## The problem
+A thief who has your password won't share their GPS location, and laptops often don't have GPS at all. The app still needs to spot a suspicious login.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    L["Login request: IP + device details"] --> G["Geo-IP database: approx. city"]
+    L --> F["Device fingerprint: browser, OS, screen"]
+    G --> R{"Risk check vs known devices + places"}
+    F --> R
+    R -->|new device + new city| A["Alert email / ask for OTP"]
+    R -->|familiar| OK["Allow"]
+```
+
+1. **IP → approximate city** using a geo-IP database.
+2. **Device fingerprint** from browser, OS and screen details.
+3. **Risk check:** new device plus new city means higher risk, so send an alert or ask for an OTP.
+
+## The interview answer
+- **IP geolocation + device fingerprinting + risk-based authentication.**
+
+**Words to say:** geo-IP, device fingerprint, risk score, step-up authentication, login alert.
+
+## Follow-up questions
+
+**User is on a VPN?**
+The city will look wrong, so the risk score rises and a step-up check (OTP) handles it.
+
+**How accurate is the city?**
+Only roughly; it's an estimate, never a precise location.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

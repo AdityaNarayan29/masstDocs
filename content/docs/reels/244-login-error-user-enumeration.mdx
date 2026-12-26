@@ -1,0 +1,43 @@
+---
+title: "#244 · Wrong password, or wrong email?"
+description: Login, signup and reset answer the same way whether or not the account exists, so attackers can't test lists of emails. Add rate limits.
+reel: 244
+related:
+  - /sd/security/authentication
+  - /sd/building-blocks/rate-limiting
+  - /sd/security/api-security
+---
+
+> **Ek line yaad rakho:** Chor ko haan ya na, kuch mat batao.
+
+## The problem
+The login page says "email or password is wrong" instead of telling you which one. If it said "this email doesn't exist", an attacker could try lakhs of emails and learn who has an account.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    B["Login / reset attempt"] --> R["Rate limit per IP + account"]
+    R --> C{"Account exists?"}
+    C -- "yes" --> S["Same message, similar time"]
+    C -- "no" --> S
+```
+
+1. **The same message** whether the email exists or not.
+2. **A similar response time** too, so timing gives nothing away.
+3. **Password reset says** "if the account exists, a mail will arrive", plus **rate limits** per IP and account.
+
+## The interview answer
+- **Prevent user enumeration with generic error messages + rate limiting (OWASP guidance).**
+
+**Words to say:** user enumeration, generic error, timing attack, rate limit, credential stuffing.
+
+## Follow-up questions
+
+**Signup must say "email already taken"?**
+Send a mail to that address instead ("someone tried to sign up with your email") and show a neutral message on screen.
+
+**What about bots using many IPs?**
+Also rate-limit per account and add risk checks such as CAPTCHA or device signals.
+
+*Simplified, the classic interview answer, not any site's confirmed design.*

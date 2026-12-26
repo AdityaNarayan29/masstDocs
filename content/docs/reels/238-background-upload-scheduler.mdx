@@ -1,0 +1,44 @@
+---
+title: "#238 · App closed, but the upload still finished?"
+description: The app hands the upload to the OS background job scheduler, which runs it when network and battery allow and retries with backoff.
+reel: 238
+related:
+  - /sd/building-blocks/task-queues
+  - /sd/design-patterns/retry
+  - /sd/design-patterns/idempotency
+---
+
+> **Ek line yaad rakho:** App so gaya, kaam phone ne kiya.
+
+## The problem
+A photo is uploading and you swipe the app away. Keeping every app alive in the background drains the battery, and the OS kills such apps anyway. So who finishes the upload?
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["App: upload job + conditions"] --> S["OS job scheduler"]
+    S -->|"network + battery OK"| W["Run job"]
+    W -->|"fail"| B["Retry later (backoff)"]
+    B --> W
+    W -->|"success"| N["Notification: upload done"]
+```
+
+1. **The app hands the work to the OS** as a small job, with conditions such as "needs network".
+2. **The OS picks a good time** and runs the job even after the app is closed.
+3. **If it fails, it retries later with backoff** until the upload completes.
+
+## The interview answer
+- **OS background job scheduler (e.g. Android WorkManager) with constraints + retry with backoff.**
+
+**Words to say:** background job, constraints, deferrable work, retry, exponential backoff, idempotent upload.
+
+## Follow-up questions
+
+**What if the job runs twice?**
+Make the upload idempotent: send an upload ID so the server ignores a duplicate.
+
+**A huge video?**
+Combine it with resumable, chunked uploads so a retry continues from the last chunk.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

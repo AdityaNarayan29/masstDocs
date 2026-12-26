@@ -1,0 +1,43 @@
+---
+title: "#243 · Everyone gets the same puzzle without it being sent?"
+description: The app turns the date into a seed and uses it to pick the word from a list it already has, so every phone computes the same daily puzzle on its own.
+reel: 243
+related:
+  - /sd/dsa/patterns/arrays-strings/hashing
+  - /sd/building-blocks/cdn
+  - /sd/fundamentals/scalability
+---
+
+> **Ek line yaad rakho:** Puzzle bheja nahi, sabne khud banaya.
+
+## The problem
+A new word puzzle appears at midnight, and it is the same in Delhi and Chennai. If the server pushed it to everyone at 12, crores of phones would hit it at the same moment.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    D["Today's date (one fixed time zone)"] --> H["Turn date into a number (seed)"]
+    H --> P["Pick word from the list"]
+    L["Word list (sent once)"] --> P
+    P --> W["Same word on every phone"]
+```
+
+1. **The date becomes a number (seed).**
+2. **The seed picks the word** from a list the app already has.
+3. **Same date gives the same word** on every phone. The list is sent only once, and the date comes from a single fixed time zone.
+
+## The interview answer
+- **Deterministic generation from a date-based seed, computed on the client.**
+
+**Words to say:** deterministic, seed, hash, client-side computation, time zone.
+
+## Follow-up questions
+
+**Can people see future answers?**
+If the list and the rule are in the app, yes. To prevent that, send only the day's encrypted answer or fetch it from a cache at midnight.
+
+**What about different time zones?**
+Fix the "day" to one time zone (or UTC) so everyone changes at the same moment.
+
+*Simplified, the classic interview answer, not any game's confirmed design.*

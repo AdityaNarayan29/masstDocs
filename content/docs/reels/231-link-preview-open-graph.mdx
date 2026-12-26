@@ -1,0 +1,46 @@
+---
+title: "#231 · Sent a link, and the photo appeared by itself?"
+description: Websites put Open Graph tags in their page head. A preview server reads only those tags once, shrinks the image and caches the card for everyone.
+reel: 231
+related:
+  - /sd/building-blocks/cache-strategies
+  - /sd/building-blocks/cdn
+  - /sd/communication/http
+---
+
+> **Ek line yaad rakho:** Poora page nahi, bas uska visiting card.
+
+## The problem
+You paste an article link in chat and, before sending, a photo, title and short description appear. If every phone downloaded the full page, it would waste data and hit the website thousands of times.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["User pastes link"] --> P["Preview server"]
+    P -->|"cache miss"| W["Fetch page once"]
+    W --> T["Read og:title, og:image, og:description"]
+    T --> I["Shrink image"]
+    I --> C["Cache the card"]
+    P -->|"cache hit"| C
+    C --> U
+```
+
+1. **The website adds Open Graph tags** ([ogp.me](https://ogp.me)) such as `og:title` and `og:image`.
+2. **The app's server reads the page once** and keeps only those tags.
+3. **It shrinks the image and caches the card**, so the next thousand users get it from the cache.
+
+## The interview answer
+- **Open Graph metadata + a server-side preview fetcher with caching.**
+
+**Words to say:** Open Graph, meta tags, preview service, cache, SSRF protection.
+
+## Follow-up questions
+
+**Why fetch on the server, not on the phone?**
+It saves data, hides the user's IP from the site, and one fetch serves everyone.
+
+**Security risk?**
+A fetcher can be tricked into calling internal addresses (SSRF), so block private IPs and limit size and time.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

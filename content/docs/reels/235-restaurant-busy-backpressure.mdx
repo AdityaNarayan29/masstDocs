@@ -1,0 +1,43 @@
+---
+title: "#235 · Restaurant busy, no orders right now?"
+description: Backpressure. The kitchen has a fixed speed, so the order queue gets a limit, and new orders are refused early or told to wait once it is full.
+reel: 235
+related:
+  - /sd/building-blocks/rate-limiting
+  - /sd/building-blocks/message-queues
+  - /sd/fundamentals/latency-throughput
+---
+
+> **Ek line yaad rakho:** Sab kuch lena nahi, jo liya wo nibhana.
+
+## The problem
+On a Friday night the app says "restaurant busy, try later". Taking every order sounds better, but the kitchen's speed is fixed. The line keeps growing and everyone's food arrives hours late.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    O["New order"] --> A{"Queue below limit?"}
+    A -- "yes" --> Q["Order queue (bounded)"]
+    Q --> K["Kitchen (fixed speed)"]
+    A -- "no" --> R["Busy: try later / wait time"]
+```
+
+1. **Set a limit** on the queue based on what the kitchen can finish in time.
+2. **When the queue is full**, refuse new orders early or show a wait time.
+3. **When the line drains**, orders open again. Servers protect themselves the same way.
+
+## The interview answer
+- **Backpressure / admission control with a bounded queue (load shedding).**
+
+**Words to say:** backpressure, bounded queue, load shedding, admission control, throughput.
+
+## Follow-up questions
+
+**Why not just add more cooks (servers)?**
+Scaling helps, but it takes time and has limits. Backpressure keeps the system healthy until capacity catches up.
+
+**Which requests do you drop first?**
+The least important ones, such as new browsing, while orders already accepted keep their promise.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

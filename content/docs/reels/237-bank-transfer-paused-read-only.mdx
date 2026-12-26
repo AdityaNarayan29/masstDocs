@@ -1,0 +1,44 @@
+---
+title: "#237 · Balance visible, but money won't go out? (24 Dec 2026)"
+description: Bank of India paused fund transfers and beneficiary additions but kept balances visible. The classic answer is read-only mode with a switch in front of every risky write.
+reel: 237
+related:
+  - /sd/fundamentals/availability
+  - /sd/design-patterns/circuit-breaker
+  - /sd/design-patterns/bulkhead
+---
+
+> **Ek line yaad rakho:** Paisa bhejna band, balance dekhna chalu.
+
+## What happened
+- On 24 December 2026 Bank of India suspended fund transfers and beneficiary additions in retail internet banking, mobile banking and corporate internet banking after it detected a suspected cybersecurity incident ([The Week, 25 Dec 2026](https://www.theweek.in/news/biz-tech/2026/12/25/bank-of-india-cyber-incident-digital-banking-outage.html)).
+- Mobile app users could still view their accounts, but all transactions were suspended. The bank called it a precaution and said a detailed assessment was underway. No restoration time was given.
+- The bank has not said that any data or money was lost.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["App request"] --> G{"Feature switch"}
+    G -- "read: balance, statement (ON)" --> R["Core banking (read)"]
+    G -- "write: transfer, add beneficiary (OFF)" --> X["Blocked: try later"]
+```
+
+1. **Every risky write path sits behind a switch** (fund transfer, adding a beneficiary).
+2. **During an incident only the writes are turned off.** Reads such as balance and statement don't move money, so they stay on.
+3. **After the check the switch goes back on**, with no app update needed.
+
+## The interview answer
+- **Read-only mode (graceful degradation) using feature switches / kill switches per write path.**
+
+**Words to say:** read-only mode, graceful degradation, kill switch, blast radius, feature flag.
+
+## Follow-up questions
+
+**Why not shut the whole app down?**
+Then nobody can see their balance, support lines flood, and trust drops. Turning off only the risky part keeps the safe part useful.
+
+**Where should the switch live?**
+On the server (config service or gateway), so it takes effect instantly for every app version.
+
+*Simplified, the classic interview answer, not Bank of India's confirmed design. Not affiliated with Bank of India.*

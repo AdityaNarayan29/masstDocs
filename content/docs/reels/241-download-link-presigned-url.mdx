@@ -1,0 +1,44 @@
+---
+title: "#241 · A download link that expires in 10 minutes?"
+description: Pre-signed URLs keep files private. The link carries the file name, an expiry time and a signature, and storage checks both on every request.
+reel: 241
+related:
+  - /sd/security/authorization
+  - /sd/security/api-security
+  - /sd/case-studies/google-drive
+---
+
+> **Ek line yaad rakho:** Link ek chaabi hai, jo khud gal jaati hai.
+
+## The problem
+An email has a download link for your ticket. An hour later it says "link expired". If the file were in a public folder, a leaked link would let anyone download it at any time.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S["App server (secret key)"] -->|"file + expiry + signature"| L["Pre-signed link"]
+    L --> U["User clicks"]
+    U --> O["Object storage"]
+    O -->|"signature OK and not expired"| F["File"]
+    O -->|"expired or changed"| X["Denied"]
+```
+
+1. **The file stays private** in object storage.
+2. **The server creates a link** with the file name, an expiry time and a signature made with its secret key.
+3. **Storage checks the signature and time on every request.** Expired or tampered link means denied.
+
+## The interview answer
+- **Pre-signed URLs (as in cloud object storage) with a short expiry.**
+
+**Words to say:** pre-signed URL, signature, HMAC, expiry, least privilege, private bucket.
+
+## Follow-up questions
+
+**How long should the link live?**
+Just long enough for the download, a few minutes. Make a new link each time the user asks.
+
+**Can the user change the file name in the link?**
+No. The signature covers the name and expiry, so any change makes the check fail.
+
+*Simplified, the classic interview answer, not any app's confirmed design. The 10 minutes are an example.*

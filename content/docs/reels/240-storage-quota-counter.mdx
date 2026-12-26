@@ -1,0 +1,43 @@
+---
+title: "#240 · Storage full: how was it counted?"
+description: Keep a per-user usage counter, updated on every upload and delete, and reconcile it with the real files in a nightly job.
+reel: 240
+related:
+  - /sd/system-components/db
+  - /sd/fundamentals/eventual-consistency
+  - /sd/building-blocks/task-queues
+---
+
+> **Ek line yaad rakho:** Har baar mat gino, hisaab saath rakho.
+
+## The problem
+A cloud storage app says "storage almost full". Adding up the size of thousands of files for crores of users every time someone opens the page would overload the database.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["Upload file"] -->|"+ size"| C["User's quota counter"]
+    D["Delete file"] -->|"- size"| C
+    V["Show storage"] -->|"read one number"| C
+    J["Nightly job"] -->|"recount real files, fix drift"| C
+```
+
+1. **One running total per user.** Add the size on upload and subtract it on delete, in the same write.
+2. **Showing usage = reading one number.**
+3. **A nightly background job** recounts the real files and fixes any drift.
+
+## The interview answer
+- **A denormalized per-user usage counter + periodic reconciliation.**
+
+**Words to say:** quota, counter, denormalization, atomic update, reconciliation job, drift.
+
+## Follow-up questions
+
+**Two uploads at the same moment?**
+Use an atomic increment (or a transaction) so neither update is lost.
+
+**Why reconcile at all?**
+Crashes or failed deletes can leave the counter slightly wrong. The nightly job makes it correct again.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

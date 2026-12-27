@@ -1,0 +1,42 @@
+---
+title: "#119 · Why does the voice sound robotic on a video call?"
+description: UDP plus a jitter buffer. A late packet is useless in a live call, so calls use UDP and skip it; a small buffer plays packets at an even pace.
+reel: 119
+related:
+  - /sd/fundamentals/latency-throughput
+  - /sd/communication/websockets
+  - /sd/case-studies/whatsapp
+---
+
+> **Ek line yaad rakho:** Live mein der se aana, na aane jaisa.
+
+## The problem
+The network wobbles and the voice comes out broken, but the call doesn't stop. With TCP every packet arrives for sure, but one late packet makes all the packets behind it wait.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S["Sender"] -- "UDP packets" --> J["Jitter buffer (holds briefly)"]
+    J --> P["Play at an even pace"]
+    J -- "too late" --> X["Skip"]
+```
+
+1. **Live calls use UDP.** A packet that arrives late is useless, so drop it and move on.
+2. **The phone keeps a small jitter buffer.** Packets wait a moment and play at an even speed.
+3. **Packets that arrive too late are skipped.** That gap is the robotic sound you hear.
+
+## The interview answer
+- **Real-time media over UDP (RTP) with a jitter buffer and loss concealment.**
+
+**Words to say:** UDP, packet loss, jitter, jitter buffer, head-of-line blocking.
+
+## Follow-up questions
+
+**How big should the jitter buffer be?**
+Bigger smooths more but adds delay. Adaptive buffers grow when the network is shaky and shrink when it is calm.
+
+**How do you hide a lost packet?**
+Loss concealment: repeat or blend the last audio so the gap is less noticeable.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

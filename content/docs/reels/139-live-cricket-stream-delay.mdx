@@ -1,0 +1,47 @@
+---
+title: "#139 · Neighbour shouted FOUR, but not on your stream?"
+description: Segmented live streaming (HLS). Video is cut into segments, each finished before it ships, and the player starts a few segments behind the live edge, so streams run behind TV.
+reel: 139
+related:
+  - /sd/building-blocks/cdn
+  - /sd/case-studies/youtube
+  - /sd/fundamentals/latency-throughput
+---
+
+> **Ek line yaad rakho:** Atakna nahi chahiye, toh thoda late chalo.
+
+## The problem
+Your neighbour shouts "four!" and the score app already shows it. Your live stream still shows the run-up. Why is your "live" late?
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S["Stadium video"] --> E["Encoder cuts segments"]
+    E --> C["CDN"]
+    C --> P1["Phone 1"]
+    C --> P2["Phone 2"]
+    P1 --> B["Buffer: starts a few segments behind live"]
+```
+
+1. **The video is cut into small segments.** Say each is 6 seconds (illustrative).
+2. **Each segment is finished before it is sent.** Then the CDN delivers it to phones like a normal file.
+3. **The player starts a few segments behind the live end.** RFC 8216 (HLS) says the start should not be within three target durations of the end. 3 × 6 s = 18 s behind.
+4. **If the network stalls, those buffered segments keep the video playing.** TV sends one broadcast signal to every set at once, and score apps send tiny text updates, so both are ahead.
+
+Source: [RFC 8216, HTTP Live Streaming](https://www.rfc-editor.org/rfc/rfc8216) (§6.2.1, §4.3.5.2).
+
+## The interview answer
+- **Segmented HTTP streaming (HLS) via CDN, with a startup buffer behind the live edge.**
+
+**Words to say:** segments, playlist, target duration, CDN, buffer, live latency.
+
+## Follow-up questions
+
+**How do you cut the delay?**
+Shorter segments or low-latency modes with partial segments, at the cost of more requests and less buffer.
+
+**Why not send one stream to everyone like TV?**
+The internet is one connection per viewer. Segments let a CDN cache one file and serve millions.
+
+*Simplified, the classic interview answer, not any streaming app's confirmed design.*

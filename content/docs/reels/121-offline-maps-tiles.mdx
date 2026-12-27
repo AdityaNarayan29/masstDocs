@@ -1,0 +1,45 @@
+---
+title: "#121 · The whole city in your phone, without internet?"
+description: Map tiles and zoom levels. The map is cut into small square tiles; each zoom level has four times as many, and an offline pack holds only your area's tiles.
+reel: 121
+related:
+  - /sd/building-blocks/cdn
+  - /sd/building-blocks/cache-strategies
+  - /sd/case-studies/uber
+---
+
+> **Ek line yaad rakho:** Poori duniya nahi, bas apna tukda.
+
+## The problem
+You download an offline map and the route still shows in the jungle. How does such a big map fit in a phone? One giant photo of the map would be blurry when zoomed and would fill the phone.
+
+## How it works (simplified)
+
+```mermaid
+flowchart TD
+    Z0["Zoom 0: whole world = 1 tile"] --> Z1["Zoom 1: 4 tiles"]
+    Z1 --> Z2["Zoom 2: 16 tiles"]
+    Z2 --> ZN["Zoom n: 2^n × 2^n tiles"]
+    ZN --> O["Offline pack: only your city's tiles, up to some zoom"]
+```
+
+1. **The map is cut into tiles**, small squares of 256 × 256 pixels. At zoom 0 the whole world is one tile.
+2. **Every zoom level has four times as many tiles.**
+3. **An offline map keeps only your city's tiles**, for a few zoom levels. The rest of the world isn't needed.
+
+Source: OpenStreetMap wiki, "Slippy map tilenames" and "Zoom levels".
+
+## The interview answer
+- **Tiled maps (quadtree of zoom levels): fetch, cache and download only the tiles you need.**
+
+**Words to say:** tiles, zoom levels, quadtree, tile cache, vector tiles, offline pack.
+
+## Follow-up questions
+
+**Raster tiles or vector tiles?**
+Vector tiles send the shapes and the phone draws them, so they are smaller and stay sharp when rotated or zoomed.
+
+**How do you serve tiles to millions?**
+Tiles rarely change, so put them behind a CDN with long cache times.
+
+*Simplified, the classic interview answer. Apps differ (many use vector tiles).*

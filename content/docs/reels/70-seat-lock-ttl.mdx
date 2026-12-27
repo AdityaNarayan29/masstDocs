@@ -1,0 +1,47 @@
+---
+title: "#70 · Two people tapped the same seat in the same second"
+description: Lock with expiry. Check and lock happen in one atomic step, the first lock wins the seat, and the lock frees itself if payment doesn't finish.
+reel: 70
+related:
+  - /sd/building-blocks/distributed-locking
+  - /sd/case-studies/ticket-booking
+  - /sd/lld/case-studies/movie-booking
+---
+
+> **Ek line yaad rakho:** Pehle lock, phir payment, aur har lock pe timer.
+
+## The problem
+Two people tap the same seat in the same second. As soon as one selects it, it turns grey for others. Why is it never sold twice?
+
+"First check, then book" fails: both check at the same time, both see it free, and the seat is sold twice.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["User A taps seat"] --> L{"Atomic: free? then lock"}
+    B["User B taps seat"] --> L
+    L -- "first" --> W["Seat locked for A (timer)"]
+    L -- "second" --> X["Seat taken"]
+    W -- "paid" --> S["Booked"]
+    W -- "timer ends" --> F["Lock released"]
+```
+
+1. **Check and lock in one step** (atomic), so nobody can slip in between.
+2. **Whoever gets the lock first gets the seat.**
+3. **Every lock has a timer (TTL).** If payment doesn't happen, the lock opens by itself.
+
+## The interview answer
+- **Atomic check-and-set lock with an expiry (TTL).**
+
+**Words to say:** race condition, atomic compare-and-set, distributed lock, TTL, hold expiry.
+
+## Follow-up questions
+
+**Why a timer on the lock?**
+Without it, a user who closes the app keeps the seat locked forever.
+
+**What if payment finishes just after the lock expired?**
+Check the lock again at confirm time. If it is gone, refund or retry the booking.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

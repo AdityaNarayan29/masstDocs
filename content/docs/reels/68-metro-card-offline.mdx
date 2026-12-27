@@ -1,0 +1,42 @@
+---
+title: "#68 · The metro gate never asked the server"
+description: Offline-first with eventual sync. The balance lives on the card chip; the gate deducts the fare locally and sends its entries to the server later.
+reel: 68
+related:
+  - /sd/fundamentals/eventual-consistency
+  - /sd/fundamentals/availability
+  - /sd/fundamentals/latency-throughput
+---
+
+> **Ek line yaad rakho:** Kaam turant, hisaab baad mein.
+
+## The problem
+You tap your metro card and the gate opens instantly. It never asked a server whether the card has money. Checking the server on every tap would stall the whole morning queue whenever the network is slow for even a second.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Card chip: balance"] --> G["Gate reads, deducts fare, writes new balance"]
+    G --> O["Gate opens"]
+    G -. "later, in batches" .-> S["Server: settle the accounts"]
+```
+
+1. **The balance is stored on the card's chip.**
+2. **The gate reads the card, deducts the fare, and writes the new balance back to the card.** No network needed.
+3. **Later the gate sends all its entries to the server**, where the accounts are settled. This is eventual sync.
+
+## The interview answer
+- **Offline-first stored value on the card + eventual sync to the server.**
+
+**Words to say:** offline-first, stored value, local write, eventual consistency, batch sync.
+
+## Follow-up questions
+
+**What stops someone from editing the balance on the card?**
+The chip is a secure element; writes need keys only the gates have, and the server checks entries during settlement.
+
+**What if a gate stays offline for days?**
+It keeps a local log and uploads it when it reconnects; the settlement just happens later.
+
+*Simplified, the classic interview answer. The flow varies by metro.*

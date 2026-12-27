@@ -1,0 +1,44 @@
+---
+title: "#143 · Different weather for every neighbourhood, how?"
+description: Weather models compute the forecast on a grid of cells. Your point forecast is interpolated from nearby grid points, and the answer is cached per small area.
+reel: 143
+related:
+  - /sd/building-blocks/cache-strategies
+  - /sd/building-blocks/sharding
+  - /sd/fundamentals/scalability
+---
+
+> **Ek line yaad rakho:** Har gali ka station nahi, har khaane ka andaaza.
+
+## The problem
+The weather app says it will rain in your street at 4 pm. But there is no weather station in every street. The nearest station can be far away, with sun there and rain here.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    M["Weather model"] --> G["Forecast per grid cell"]
+    U["Your location"] --> I["Interpolate from nearby cells"]
+    G --> I
+    I --> C["Cache per small area"]
+    C --> A["Same answer for the whole neighbourhood"]
+```
+
+1. **Cut the world into a grid**, like a chessboard. The weather model computes the weather for every cell.
+2. **Your location is usually between cells**, so the app estimates from the surrounding cells. This is interpolation.
+3. **Cache the answer per small area**, so everyone in the neighbourhood gets the same answer without recomputing.
+
+## The interview answer
+- **Gridded forecast + spatial interpolation + caching per area.**
+
+**Words to say:** grid, interpolation, spatial index, cache key per area, precompute.
+
+## Follow-up questions
+
+**How big should the cache area be?**
+Small enough that the weather is about the same inside it, big enough that many users share one entry.
+
+**When does the cache expire?**
+When the model publishes a new forecast run, so the TTL follows the model's update cycle.
+
+*Simplified, the classic interview answer, not any app's or agency's confirmed design.*

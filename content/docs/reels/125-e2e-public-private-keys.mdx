@@ -1,0 +1,44 @@
+---
+title: "#125 · End-to-end encrypted, what does it mean?"
+description: Public and private keys. Anyone can use your public key to lock a message; only the private key on your phone opens it, so the server carries a locked box.
+reel: 125
+related:
+  - /sd/security/encryption
+  - /sd/case-studies/whatsapp
+  - /sd/security/authentication
+---
+
+> **Ek line yaad rakho:** Taala sabko do, chaabi kisi ko nahi.
+
+## The problem
+Every chat says "end-to-end encrypted". The message goes through the server, so why can't the server read it? Locking it with one password kept on the server doesn't help: whoever has the password can read everything.
+
+WhatsApp completed its Signal Protocol integration in April 2016 (Signal blog, 5 Apr 2016).
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    F["Friend's phone"] -- "lock with your public key" --> S["Server: only a locked box"]
+    S --> Y["Your phone"]
+    Y -- "open with your private key" --> M["Message"]
+```
+
+1. **Each phone has a key pair.** The public key is an open lock anyone can take.
+2. **Your friend locks the message with your public key.**
+3. **Only your private key opens it, and it never leaves your phone.** The server only sees the locked box.
+
+## The interview answer
+- **End-to-end encryption with public/private key pairs; private keys stay on the device.**
+
+**Words to say:** asymmetric encryption, public key, private key, key exchange, session keys.
+
+## Follow-up questions
+
+**How do you know the public key really belongs to your friend?**
+Compare a safety number or scan a QR code to verify the keys.
+
+**Why do real protocols add session keys and ratchets?**
+Public-key crypto is slow, and changing keys often means one stolen key can't unlock past messages.
+
+*Simplified, the classic interview answer. The real Signal Protocol adds session keys and ratchets.*

@@ -1,0 +1,42 @@
+---
+title: "#69 · How does the speaker box know in seconds?"
+description: Push plus pub/sub. The soundbox keeps one connection open, and when a payment lands the server publishes to that shop's topic, so only that box speaks.
+reel: 69
+related:
+  - /sd/building-blocks/pub-sub
+  - /sd/communication/websockets
+  - /sd/case-studies/notification-system
+---
+
+> **Ek line yaad rakho:** Baar baar mat poochho, khabar khud aane do.
+
+## The problem
+You pay and the shop's little box says the amount received. Does it ask the server every second? That is polling, and if lakhs of boxes poll every second the server carries a useless load.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Payment done"] --> S["Server publishes to shop's topic"]
+    S --> B["Soundbox subscribed to that topic (open connection)"]
+    B --> V["Box speaks the amount"]
+```
+
+1. **The box keeps one connection to the server open** and waits quietly.
+2. **When a payment lands, the server publishes a message to that shop's topic.**
+3. **Only the box subscribed to that topic speaks.** This is pub/sub.
+
+## The interview answer
+- **Push over a persistent connection + pub/sub topics per shop, instead of polling.**
+
+**Words to say:** push, persistent connection, pub/sub, topic, polling vs push.
+
+## Follow-up questions
+
+**What if the box is offline when the payment lands?**
+Keep the message for a short time and deliver it on reconnect, or let the box fetch missed payments.
+
+**How do you hold lakhs of open connections?**
+Lightweight connection servers that hold idle connections, with a broker routing each topic to the right server.
+
+*Simplified, the classic interview answer, not any company's confirmed design.*

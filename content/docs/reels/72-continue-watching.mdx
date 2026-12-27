@@ -1,0 +1,43 @@
+---
+title: "#72 · Stopped on the phone, resumed on the TV"
+description: Heartbeat plus last write wins. The player quietly saves the position every few seconds, and when two devices update, the newest timestamp wins.
+reel: 72
+related:
+  - /sd/building-blocks/heartbeat
+  - /sd/fundamentals/eventual-consistency
+  - /sd/case-studies/netflix
+---
+
+> **Ek line yaad rakho:** Thoda thoda save karo, aur naya wala jeete.
+
+## The problem
+You stop a show on your phone and the TV resumes from the same second. Saving the position only when the video closes fails: if the app crashes or the battery dies, nothing is saved. And if both devices play at once, which second is right?
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Phone player"] -- "position every few seconds" --> S["Server"]
+    T["TV player"] -- "position every few seconds" --> S
+    S --> L{"Newest timestamp wins"}
+    L --> R["Resume point"]
+```
+
+1. **The player sends its position to the server every few seconds** (a heartbeat).
+2. **A crash loses only the last few seconds.**
+3. **When two devices send updates, the one with the newest time wins.** This is last write wins.
+
+## The interview answer
+- **Periodic progress heartbeats + last-write-wins by timestamp.**
+
+**Words to say:** heartbeat, checkpoint, last write wins, timestamp, eventual consistency.
+
+## Follow-up questions
+
+**How often should the heartbeat go?**
+Often enough that a crash loses little, rarely enough that crores of players don't flood the server.
+
+**Why can last write wins be wrong?**
+Device clocks drift. Use server receive time or versions to decide.
+
+*Simplified, the classic interview answer, not any streaming app's confirmed design.*

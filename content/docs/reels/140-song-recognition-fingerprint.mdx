@@ -1,0 +1,45 @@
+---
+title: "#140 · Five seconds, and the song's name?"
+description: Audio fingerprinting. Keep only the strongest spectrogram peaks, hash pairs of peaks, and pick the song whose hashes line up at one time offset.
+reel: 140
+related:
+  - /sd/building-blocks/indexing
+  - /sd/dsa/patterns/arrays-strings/hashing
+  - /sd/ai/retrieval/hybrid-search
+---
+
+> **Ek line yaad rakho:** Poora gaana nahi, bas uske taare milao.
+
+## The problem
+A DJ song at a wedding, lots of noise, and the app still names it in a few seconds. Comparing the recording with every song one by one would take forever, and the noise would break it.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    R["Recording"] --> P["Spectrogram peaks (star map)"]
+    P --> H["Hash peak pairs: f1, f2, time gap"]
+    H --> I["Look up hash index"]
+    I --> M["Song with most hashes at one time offset"]
+```
+
+1. **Keep only the strongest points** in the song's spectrogram, like a map of stars. They survive noise.
+2. **Pair nearby stars.** Each pair's two frequencies and the time between them make a small hash.
+3. **Look up the hashes in an index.** The song where the most hashes line up at the same time offset is the match.
+
+Source: Avery Wang, "An Industrial-Strength Audio Search Algorithm" (ISMIR 2003).
+
+## The interview answer
+- **Audio fingerprinting: constellation map → peak-pair hashes → inverted index → time-aligned matching.**
+
+**Words to say:** spectrogram, peaks, fingerprint hash, inverted index, time offset.
+
+## Follow-up questions
+
+**Why pairs and not single peaks?**
+A single frequency matches too many songs. A pair plus the time gap is far more specific.
+
+**Why check the time offset?**
+Random hash hits are scattered in time. A true match lines up many hits at one offset.
+
+*Simplified, the classic interview answer based on the 2003 paper. Today's apps may differ.*

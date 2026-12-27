@@ -1,0 +1,45 @@
+---
+title: "#73 · The ATM gave no cash, but the account was debited"
+description: Reconciliation. The ATM logs what it really dispensed, the bank, ATM and card network records are matched, and a debit without cash is reversed.
+reel: 73
+related:
+  - /sd/design-patterns/saga
+  - /sd/lld/case-studies/atm-system
+  - /sd/design-patterns/idempotency
+---
+
+> **Ek line yaad rakho:** Abhi mat maano, baad mein milaao.
+
+## The problem
+The ATM gave no cash but your account was debited. A few days later the money comes back, even without a complaint. Refunding on every error doesn't work: if the network broke, the bank doesn't know whether notes came out.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["ATM log: notes dispensed"] --> R["Reconciliation: match records"]
+    B["Bank ledger: debit"] --> R
+    N["Card network records"] --> R
+    R -- "debited, no cash" --> V["Reversal"]
+    R -- "matched" --> OK["Nothing to do"]
+```
+
+1. **The ATM keeps its own log** of how many notes really came out.
+2. **The bank, ATM and card network records are matched.**
+3. **Debited but no cash dispensed means a reversal.**
+4. **RBI rule:** a failed ATM debit must be reversed within T+5 days, otherwise the bank pays the customer ₹100 per day of delay ([RBI circular, 20 Sep 2019](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693)).
+
+## The interview answer
+- **Reconciliation: compare independent records after the fact and fix mismatches with compensating entries.**
+
+**Words to say:** reconciliation, ledger, mismatch, reversal, compensating transaction.
+
+## Follow-up questions
+
+**Why not fix it in real time?**
+When the network breaks mid-transaction, nobody knows the truth yet. Only the records collected later can tell.
+
+**What makes reversals safe to retry?**
+A unique transaction ID, so the same reversal is never applied twice.
+
+*Simplified, the classic interview answer, not any bank's confirmed design.*

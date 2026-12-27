@@ -1,0 +1,44 @@
+---
+title: "#71 · You never wrote 'beach' on a photo"
+description: Embeddings and vector search. A model turns each photo and each search into a list of numbers that captures meaning, and the closest photos come back.
+reel: 71
+related:
+  - /sd/ai/retrieval/embeddings
+  - /sd/ai/retrieval/hybrid-search
+  - /sd/building-blocks/indexing
+---
+
+> **Ek line yaad rakho:** Shabd mat milao, matlab milao.
+
+## The problem
+You type "beach" in your photos app and every beach photo shows up. But you never tagged any photo "beach". Tags don't work anyway: one person writes "samundar", another "sea", another "Goa trip".
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Each photo"] --> E["Model: embedding (list of numbers)"]
+    Q["Search: beach"] --> E2["Model: embedding"]
+    E --> V["Vector index"]
+    E2 --> V
+    V --> R["Nearest photos"]
+```
+
+1. **An AI model turns every photo into a list of numbers** (an embedding) that captures its meaning.
+2. **Your search text is turned into numbers too.**
+3. **The photos whose numbers are closest come back.** This is vector search.
+
+## The interview answer
+- **Embeddings + approximate nearest-neighbour (vector) search.**
+
+**Words to say:** embedding, vector, similarity, nearest neighbour, vector index.
+
+## Follow-up questions
+
+**How do you search crores of vectors fast?**
+Approximate nearest-neighbour indexes that check only promising regions instead of every vector.
+
+**When would you mix in keyword search?**
+For exact things like names or file names, combine both (hybrid search).
+
+*Simplified, the classic interview answer. The photos app's internals are not public.*

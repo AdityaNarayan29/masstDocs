@@ -1,0 +1,45 @@
+---
+title: "#246 · No internet, but the message still went?"
+description: A message sent offline is saved in a local outbox queue with a unique ID. When the network returns the app sends the queue in order, and the server drops duplicates by ID.
+reel: 246
+related:
+  - /sd/case-studies/whatsapp
+  - /sd/design-patterns/idempotency
+  - /sd/design-patterns/retry
+  - /sd/building-blocks/message-queues
+---
+
+> **Ek line yaad rakho:** Bhejo abhi, pahunchega jab raasta khule.
+
+## The problem
+The network drops on the train. You type a message and hit send. A clock icon appears. You come out of the tunnel and the message goes on its own. Where was it waiting? The naive answer is "no internet, show an error, the user sends it again later". But who will retype a long message?
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["User taps send"] --> O["Local outbox: message + unique ID"]
+    O -- "network back" --> S["Send one by one, in order"]
+    S --> V{"Server: ID seen before?"}
+    V -- "no" --> D["Deliver"]
+    V -- "yes" --> X["Drop duplicate"]
+```
+
+1. **Outbox queue.** The message is first saved in a line on the phone, with a unique ID. The clock icon shows it is waiting.
+2. **As soon as the network is back**, the app sends the messages in the line one by one.
+3. **If one goes twice, the server sees the ID and removes the duplicate.**
+
+## The interview answer
+- **Client-side outbox queue + unique message IDs, so retries are idempotent.**
+
+**Words to say:** outbox queue, offline-first, unique message ID, idempotent delivery, retry.
+
+## Follow-up questions
+
+**What if the app is closed before the network returns?**
+The outbox lives in local storage, not memory, so it survives a restart and is sent next time.
+
+**Why send in order?**
+So the chat reads the same for both people. The next message waits until the one before it is acknowledged.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

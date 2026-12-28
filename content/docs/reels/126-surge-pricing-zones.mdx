@@ -1,0 +1,45 @@
+---
+title: "#126 · Rain starts, and the cab suddenly costs more?"
+description: Ride apps split the city into small zones and compare live demand with free cars in each zone over short windows. Demand high and cars few raises that zone's multiplier only.
+reel: 126
+related:
+  - /sd/case-studies/uber
+  - /sd/building-blocks/message-queues
+  - /sd/building-blocks/sharding
+---
+
+> **Ek line yaad rakho:** Shehar ek nahi, har mohalla alag.
+
+## The problem
+The fare goes up in one spot outside the office, while two streets ahead it is normal. How does the app know where to raise it? The naive answer is "count the whole city's data once an hour". But rain comes instantly, and an hour-old count is useless.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    R["Ride requests"] --> S["Event stream"]
+    C["Free cars"] --> S
+    S --> Z["Count per zone, every few minutes"]
+    Z --> Q{"Demand high, cars few?"}
+    Q -- "yes" --> U["Raise this zone's multiplier"]
+    Q -- "no" --> N["Zone stays normal"]
+```
+
+1. **Split the city into small zones.** In each zone count two things live: how many people want a cab, and how many cabs are free.
+2. **These events come in one stream**, and a count is made for every few minutes.
+3. **Demand high and cabs few means that zone's multiplier goes up.** The other zones stay normal.
+
+## The interview answer
+- **Supply and demand per zone, computed with stream processing over short time windows.**
+
+**Words to say:** geo zones, supply-demand ratio, stream processing, time window, surge multiplier.
+
+## Follow-up questions
+
+**How do you map a GPS point to a zone fast?**
+Use a grid or hexagon cell ID computed from the coordinates, so the lookup is just math, not a search.
+
+**How do you stop the price from jumping up and down?**
+Smooth the value over a few windows and change the multiplier in small steps.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

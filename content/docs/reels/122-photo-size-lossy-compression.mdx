@@ -1,0 +1,43 @@
+---
+title: "#122 · Sent a photo, and the size halved?"
+description: Chat apps shrink photos with lossy compression such as JPEG. The image is split into 8x8 blocks and detail the eye barely notices is dropped, so the file shrinks but looks the same.
+reel: 122
+related:
+  - /sd/building-blocks/cdn
+  - /sd/case-studies/instagram
+  - /sd/case-studies/whatsapp
+---
+
+> **Ek line yaad rakho:** Jo aankh na dekhe, wo bhejo hi mat.
+
+## The problem
+You send a big photo. Your friend gets a much smaller file, but it looks the same. The naive answer is "make the width and height smaller". But then zoom in and it is all pixels, and you can't even recognise the face.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["Original photo"] --> B["Split into 8x8 blocks"]
+    B --> D["Keep detail the eye sees"]
+    D --> E["Drop fine detail the eye misses"]
+    E --> F["Smaller file, looks the same"]
+```
+
+1. **Use lossy compression, such as JPEG.** Split the photo into small 8x8 blocks.
+2. **In each block keep the detail the eye notices**, and drop the fine detail the eye can't catch.
+3. **The file gets smaller and the photo looks the same.** The size of the image itself does not change.
+
+## The interview answer
+- **Lossy compression (JPEG): drop the detail people can't see, instead of shrinking the image.**
+
+**Words to say:** lossy compression, JPEG, 8x8 blocks, quality setting, lossless vs lossy.
+
+## Follow-up questions
+
+**When would you not use lossy compression?**
+When every bit matters, such as documents, screenshots with text or files you must get back exactly. Use lossless compression or send as a file.
+
+**Where should compression happen?**
+Usually on the phone before upload, so less data travels and the server stores the smaller file.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

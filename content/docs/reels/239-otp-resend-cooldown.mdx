@@ -1,0 +1,44 @@
+---
+title: "#239 · Asked for the OTP again, and it said wait?"
+description: OTP resend has a cooldown and rate limits. The server remembers when the last OTP went to each number and how many went in the last hour, with separate counts per device and IP.
+reel: 239
+related:
+  - /sd/building-blocks/rate-limiting
+  - /sd/security/authentication
+  - /sd/case-studies/rate-limiter
+---
+
+> **Ek line yaad rakho:** Jaldi mat karo, OTP raaste mein hai.
+
+## The problem
+The OTP didn't arrive, so you tap resend. The button goes grey: "try again after 30 seconds". Why not send it again right away? The naive answer is "send as many as the user asks for". But a bot will send a thousand OTPs to any number, and the company pays for every SMS.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    R["Resend request"] --> T{"Too soon since last OTP?"}
+    T -- "yes" --> W["Refuse: wait"]
+    T -- "no" --> H{"Hourly limit reached?"}
+    H -- "yes" --> L["Lock number for a while"]
+    H -- "no" --> S["Send OTP, update counts"]
+```
+
+1. **Resend cooldown and rate limit.** For each number the server remembers when the last OTP went, and how many went in the last hour.
+2. **Asked before 30 seconds?** Refused. **Hourly limit reached?** The number is locked for a while.
+3. **Device and IP get separate counts too**, so a bot can't just switch numbers.
+
+## The interview answer
+- **OTP resend cooldown plus rate limiting per phone number, device and IP (OWASP guidance on rate limiting).**
+
+**Words to say:** resend cooldown, rate limiting, SMS pumping, lockout, per-IP limit.
+
+## Follow-up questions
+
+**Where do you keep these counters?**
+In a fast shared store with expiry (like a cache with TTL), so every server sees the same count and old counts clean themselves up.
+
+**Won't a lock hurt real users?**
+Keep it short, show a clear wait time, and offer another channel such as a voice call or email.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

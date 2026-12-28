@@ -1,0 +1,45 @@
+---
+title: "#247 · Can FASTag now link to UPI too? (24 Dec 2026)"
+description: RBI now allows UPI, cards and non-bank wallets to be linked with FASTags. The classic answer is indirection, where the tag is only an ID and a table maps it to the account.
+reel: 247
+related:
+  - /sd/case-studies/stripe
+  - /sd/system-components/db
+  - /sd/building-blocks/indexing
+---
+
+> **Ek line yaad rakho:** Sticker wahi, peeche ka raasta naya.
+
+## What happened
+- RBI directions issued on 24 December 2026 permit all authorised payment systems and instruments, including UPI, cards and non-bank prepaid payment instruments, to be linked with FASTags. The directions came into effect immediately ([Hans India / IANS, 24 Dec 2026](https://www.thehansindia.com/business/rbi-bans-exclusive-cross-border-payment-deals-allows-upi-cards-to-be-linked-with-fastags-1155346)).
+- The rule is para 10.1 of the RBI (Payment Systems – Miscellaneous) Directions, 2026 ([TaxGst.in, 26 Dec 2026](https://taxgst.in/rbi-fastag-upi-linking-payment-directions-2026/)).
+- Whether your bank has switched the feature on is a separate question. The bank still has to turn it on.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    T["FASTag sticker: only an ID"] --> R["Toll reader reads ID"]
+    R --> S["Switch asks the bank"]
+    S --> B["Bank table: ID to account"]
+    B --> D["Debit linked account, UPI or card"]
+```
+
+1. **Indirection.** The tag is only an ID. The bank's table says which account is behind that ID.
+2. **The reader reads the ID, the switch asks the bank**, and the bank looks at the table and takes the money.
+3. **Linking UPI just means a new line in that table.** The sticker stays the same.
+
+## The interview answer
+- **Indirection: map a stable ID to a changeable payment instrument, instead of changing the tag.**
+
+**Words to say:** indirection, ID mapping, lookup table, decoupling, payment instrument.
+
+## Follow-up questions
+
+**Why not put a new tag for each payment method?**
+Every change means a new sticker, and readers get confused. With a mapping, only one row changes and the reader never knows.
+
+**If several instruments are linked, which one is charged?**
+Store a priority or a default in the mapping, and fall back to the next one if the first fails.
+
+*Simplified, the classic interview answer, not NPCI's or any bank's confirmed design. Not affiliated with RBI, NPCI or any bank.*

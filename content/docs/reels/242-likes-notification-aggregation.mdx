@@ -1,0 +1,43 @@
+---
+title: "#242 · Rahul and five others liked your post?"
+description: Likes on one post collect for a short window under one key, one notification shows the first name and a count, and later likes update that same notification instead of sending new ones.
+reel: 242
+related:
+  - /sd/case-studies/notification-system
+  - /sd/building-blocks/message-queues
+  - /sd/case-studies/instagram
+---
+
+> **Ek line yaad rakho:** Chhe ghantiyan nahi, ek ghanti, chhe naam.
+
+## The problem
+Six people like your photo, but your phone doesn't get six notifications. It gets one: "Rahul and 5 others". Who combines them? The naive answer is "send one notification on every like, right away". But on a viral post the phone would ring all day, and the user would turn notifications off.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    L["New like"] --> K["Bucket by key: post + type"]
+    K --> W{"Notification already shown?"}
+    W -- "no" --> N["Build one: first name + count"]
+    W -- "yes" --> U["Update the same notification"]
+```
+
+1. **Notification aggregation.** Likes on one post collect for a short while in one bucket, under a single key.
+2. **Then one notification is built**: the first name plus a count of the rest.
+3. **New likes update that same notification**, instead of creating a new one.
+
+## The interview answer
+- **Notification aggregation: batch events by key over a short window, then update in place.**
+
+**Words to say:** notification aggregation, batching window, grouping key, update in place, notification fatigue.
+
+## Follow-up questions
+
+**How long should the window be?**
+A trade-off: short feels instant, long saves more pings. Many systems send the first like quickly and group the ones after it.
+
+**What about a like followed by an unlike?**
+Update the count in the bucket, and drop the notification if nothing is left before it is sent.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

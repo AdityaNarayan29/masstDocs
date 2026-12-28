@@ -1,0 +1,43 @@
+---
+title: "#249 · Ride over, and the driver's number is gone?"
+description: Driver details are tied to the ride. The server checks the ride status on every read and shows them only while the ride is active; afterwards only the trip stays in history.
+reel: 249
+related:
+  - /sd/security/authorization
+  - /sd/case-studies/uber
+  - /sd/security/api-security
+---
+
+> **Ek line yaad rakho:** Ride ke saath aaya, ride ke saath gaya.
+
+## The problem
+You book a cab and see the driver's photo, name and vehicle number. As soon as the ride ends, it is all gone. Why did the app hide those details? The naive answer is "once shown, keep it in history". But then anyone could open old rides and bother the driver any time.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["App asks for driver details"] --> S["Server"]
+    S --> C{"Is the ride active?"}
+    C -- "yes" --> D["Return photo, name, number"]
+    C -- "no" --> H["Return only the trip record"]
+```
+
+1. **Time-scoped access.** The details are tied only to that ride, and the ride's status decides whether they show.
+2. **The server checks every time**: is the ride still running?
+3. **Ride over means access over.** Only the trip stays in history, not the driver's number.
+
+## The interview answer
+- **Time-scoped authorization: access tied to the resource's lifecycle, checked on every read.**
+
+**Words to say:** time-scoped access, authorization check, resource lifecycle, data minimisation, privacy.
+
+## Follow-up questions
+
+**Why check on the server, not just hide it in the app?**
+If the app only hides it, the data is still in the API response and anyone can read it. The server must not send it.
+
+**What if there is a complaint after the ride?**
+Support can see the details through its own access, with a reason and an audit log, not the rider.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

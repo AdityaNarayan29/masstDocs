@@ -1,0 +1,44 @@
+---
+title: "#124 · Deleted a photo, but it came back?"
+description: Recently Deleted is soft delete. The row gets a deleted mark and a date, undo just removes the mark, and a background job really deletes old items after the retention window.
+reel: 124
+related:
+  - /sd/system-components/db
+  - /sd/building-blocks/task-queues
+  - /sd/case-studies/google-drive
+---
+
+> **Ek line yaad rakho:** Pehle nishaan lagao, mitao baad mein.
+
+## The problem
+You delete a photo by mistake and find it in Recently Deleted. You deleted it, so why is it not gone yet? According to Apple Support, items stay in Recently Deleted for 30 days, then they are permanently deleted. The naive answer is "delete the row from the database". But then a mistaken tap can never be undone.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    D["User taps delete"] --> M["Mark row: deleted + date"]
+    M --> H["App hides marked items"]
+    H -- "undo" --> U["Remove the mark"]
+    M --> J["Background job"]
+    J -- "after 30 days" --> X["Hard delete"]
+```
+
+1. **Soft delete.** Don't remove the row. Just put a mark on it: deleted, plus the date.
+2. **The app hides marked items.** Undo simply removes the mark.
+3. **A background job really deletes** items whose mark is 30 days old.
+
+## The interview answer
+- **Soft delete with a retention window, then a delayed hard delete by a background job.**
+
+**Words to say:** soft delete, deleted_at, retention window, hard delete, background job.
+
+## Follow-up questions
+
+**Don't all queries now need to skip deleted rows?**
+Yes. Add a filter on the deleted mark everywhere (or a view that does it), and index it so it stays fast.
+
+**What about users who want data gone now?**
+Offer "delete permanently", which runs the hard delete at once, including copies in other storage.
+
+*Simplified, the classic interview answer, not Apple's confirmed design. Source: Apple Support, "How to recover deleted photos" (Sep 2025). Not affiliated with Apple.*

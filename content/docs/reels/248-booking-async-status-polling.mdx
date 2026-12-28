@@ -1,0 +1,46 @@
+---
+title: "#248 · Booking in progress, then suddenly confirmed?"
+description: The server replies at once with a job ID and queues the slow booking. A worker does it in the background, and the app polls the status by ID until it shows confirmed.
+reel: 248
+related:
+  - /sd/building-blocks/task-queues
+  - /sd/communication/rest
+  - /sd/case-studies/ticket-booking
+---
+
+> **Ek line yaad rakho:** Kaam baad mein hoga, rasid abhi milegi.
+
+## The problem
+You pay for a train ticket. The screen says "booking in progress, don't close this page". Two minutes later: confirmed. What was happening in those two minutes? The naive answer is "keep the request open until the booking is done". But if lakhs of people wait at once, all the server's connections fill up.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["App: book"] --> S["Server"]
+    S -- "job ID, right away" --> A
+    S --> Q["Queue"]
+    Q --> W["Worker does the booking"]
+    A -- "poll status with ID" --> T{"Done?"}
+    W --> T
+    T -- "yes" --> C["Show confirmed"]
+```
+
+1. **Async job and status polling.** The server gives a job ID right away and puts the work in a queue.
+2. **A worker does the booking in the background.**
+3. **The app asks with the ID every few seconds**: done yet? As soon as it is done, confirmed shows.
+
+## The interview answer
+- **Async job + job ID + status polling (HTTP 202 Accepted pattern).**
+
+**Words to say:** async processing, job ID, HTTP 202, polling, worker queue.
+
+## Follow-up questions
+
+**Polling every few seconds is a lot of requests. Alternatives?**
+Push the result with WebSockets or server-sent events, or poll with growing gaps. A status read is cheap compared to holding a connection open.
+
+**What if the user taps pay twice?**
+Use an idempotency key, so the second request returns the same job ID instead of booking twice.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

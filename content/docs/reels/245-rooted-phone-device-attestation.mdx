@@ -1,0 +1,45 @@
+---
+title: "#245 · Bank app blocked on a rooted phone?"
+description: The phone's secure hardware signs a report on whether the system is genuine. The app sends it to its server, and the server, not the phone, checks the signature before allowing money features.
+reel: 245
+related:
+  - /sd/security/api-security
+  - /sd/security/authentication
+  - /sd/security/encryption
+---
+
+> **Ek line yaad rakho:** Phone ki gawahi, server ki adalat.
+
+## The problem
+A friend rooted his phone for new features. Now the bank app says "this device is not secure" as soon as it opens. How did the app know? The naive answer is "let the app check inside the phone". But on a rooted phone the app itself can be fooled by changing the answer.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    H["Phone secure hardware"] --> R["Signed report: system genuine or changed"]
+    R --> A["App sends report"]
+    A --> S["Bank server checks signature"]
+    S --> C{"Report passes?"}
+    C -- "yes" --> OK["Money features on"]
+    C -- "no" --> X["Money features off"]
+```
+
+1. **Device attestation.** The phone's secure hardware makes a signed report saying whether the system is genuine or changed.
+2. **The app sends that report to its own server**, and the server checks the signature, not the phone.
+3. **If the report fails, the money features are switched off.**
+
+## The interview answer
+- **Hardware-backed device attestation, verified on the server (for example Android Play Integrity API or Apple App Attest).**
+
+**Words to say:** device attestation, root detection, signed report, server-side verification, zero trust client.
+
+## Follow-up questions
+
+**Why must the server check, not the app?**
+On a rooted phone the app's code can be changed. The server is the only place the attacker can't touch.
+
+**How do you stop an old good report being replayed?**
+The server gives a fresh one-time value (nonce) that must be inside the signed report.
+
+*Simplified, the classic interview answer, not any bank's confirmed design.*

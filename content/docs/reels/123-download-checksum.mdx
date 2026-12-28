@@ -1,0 +1,46 @@
+---
+title: "#123 · Downloaded, but the file won't open?"
+description: To check a download arrived intact, compare a checksum such as SHA-256, not the file size. One flipped bit changes the whole fingerprint.
+reel: 123
+related:
+  - /sd/security/encryption
+  - /sd/case-studies/dropbox-sign
+  - /sd/case-studies/google-drive
+---
+
+> **Ek line yaad rakho:** Size mat milao, fingerprint milao.
+
+## The problem
+The network dropped in the middle and the file is broken. How does the phone know that even one bit changed? The naive answer is "match the file size". But the size can be the same while one bit inside is flipped, and the file is still broken.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S["Sender"] --> H["Publishes SHA-256 fingerprint"]
+    S --> F["File download"]
+    F --> P["Phone computes fingerprint"]
+    P --> C{"Match?"}
+    H --> C
+    C -- "yes" --> OK["File is correct"]
+    C -- "no" --> BAD["File is broken: download again"]
+```
+
+1. **Use a checksum, such as SHA-256.** The whole file becomes one short fingerprint of 64 characters.
+2. **The sender shares this fingerprint first.**
+3. **After the download, the phone makes the fingerprint itself.** If it matches, the file is correct. If even one bit changed, the whole fingerprint is different.
+
+## The interview answer
+- **Verify integrity with a cryptographic hash (checksum) such as SHA-256, compared after download.**
+
+**Words to say:** checksum, hash, SHA-256, integrity check, bit flip.
+
+## Follow-up questions
+
+**What if the file is huge and only one part breaks?**
+Hash it in chunks. Then you re-download only the chunk whose hash does not match.
+
+**Does a checksum stop an attacker?**
+Only if the fingerprint itself comes from a trusted place (for example over HTTPS or signed). Otherwise an attacker can swap both the file and the hash.
+
+*Simplified, the classic interview answer, not any site's confirmed design. Source: SHA-256 per NIST FIPS 180-4.*

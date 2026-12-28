@@ -1,0 +1,43 @@
+---
+title: "#120 · Shows online, but no reply?"
+description: Online status is a short-lived status with a TTL. The phone keeps refreshing it while the app is open; when the refreshes stop it expires and last seen shows.
+reel: 120
+related:
+  - /sd/case-studies/whatsapp
+  - /sd/communication/websockets
+  - /sd/building-blocks/cache-strategies
+---
+
+> **Ek line yaad rakho:** Offline batana mat, online ko expire hone do.
+
+## The problem
+You close the app, but it still shows you online for a while. The naive answer is "app open = write online, app closed = write offline". But if the battery dies or the network drops, the offline message never arrives, and you stay online forever.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Phone: app open"] -- "every few seconds: I am here" --> S["Server: online status with TTL"]
+    S --> C{"Refresh before TTL ends?"}
+    C -- "yes" --> O["Still online"]
+    C -- "no" --> L["Status expires: show last seen"]
+```
+
+1. **Online is a status with an expiry.** While the app is open, the phone says "I am here" every few seconds.
+2. **The server keeps the status only for a short time**, like a TTL.
+3. **When the phone goes quiet, the time runs out** and the status disappears on its own. Last seen shows instead. No offline message is needed.
+
+## The interview answer
+- **Presence with a TTL (expiring status), refreshed by the client while the app is open.**
+
+**Words to say:** presence, TTL, expiring key, last seen, refresh interval.
+
+## Follow-up questions
+
+**Why not just send "offline" when the app closes?**
+That message can be lost (battery dead, network gone). An expiry works even when the phone says nothing.
+
+**How do friends see the change?**
+They read the status when they open the chat, or the server pushes the change to people who are watching that chat.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

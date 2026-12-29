@@ -1,0 +1,48 @@
+---
+title: "#257 · Just scan a QR, and you're logged in? (Dec 27 2026)"
+description: The website shows a QR that holds only a short-lived session ID. The phone that is already logged in scans it and approves that session, and the server pushes the login to the waiting browser. No password is typed on the laptop.
+reel: 257
+related:
+  - /sd/security/authentication
+  - /sd/communication/websockets
+  - /sd/case-studies/whatsapp
+---
+
+> **Ek line yaad rakho:** Login password se nahi, phone ki haan se.
+
+## The problem
+You open a chat app on your laptop, scan a QR with your phone, and you're in. No password. How does the laptop know it's you? Typing a password on a shared laptop is risky. But the QR can't simply be a permanent key either, or anyone with a photo of it could log in.
+
+## How it works (simplified)
+
+```mermaid
+sequenceDiagram
+    participant L as Laptop browser
+    participant S as Server
+    participant P as Logged-in phone
+    L->>S: open the site
+    S-->>L: new session ID, shown as QR (expires fast)
+    P->>S: scanned this session, approve it
+    S-->>L: push: session approved
+    Note over L: logged in, no password typed
+```
+
+1. **New session ID.** The server makes a fresh session ID and puts it in the QR.
+2. **It expires fast.** The QR changes after a few seconds, so a photo of it is useless.
+3. **The phone approves.** Your already logged-in phone scans it and tells the server: this session is mine.
+4. **The server tells the laptop.** The waiting browser gets the login at that moment.
+
+## The interview answer
+- **QR login: a short-lived session ID approved by an already-authenticated device, pushed to the waiting browser.**
+
+**Words to say:** QR login, one-time session ID, short expiry, device approval, push over WebSocket.
+
+## Follow-up questions
+
+**How does the laptop learn about the approval?**
+It keeps a connection open (WebSocket or long polling) for that session ID. The server pushes the result as soon as the phone approves.
+
+**What stops someone from tricking you into scanning their QR?**
+The phone should show which device and where it is logging in, and ask you to confirm. Sessions should also be listed on the phone so you can log them out.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

@@ -1,0 +1,45 @@
+---
+title: "#253 · Even the ATM doesn't know your PIN? (Dec 26 2026)"
+description: The keypad encrypts the PIN the moment it is typed, so the ATM software never sees it in plain text. At the bank, a tamper-resistant hardware security module (HSM) decrypts and checks it inside the box, and only yes or no comes out.
+reel: 253
+related:
+  - /sd/security/encryption
+  - /sd/lld/case-studies/atm-system
+  - /sd/security/authentication
+---
+
+> **Ek line yaad rakho:** PIN kisi ne nahi dekha, phir bhi paise nikle.
+
+## The problem
+You type your PIN at an ATM and money comes out. So the ATM must know your PIN, right? If the machine's software saw the plain PIN, any malware on it, or anyone reading the network, could steal it. The PIN must be checked without anyone along the way seeing it.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    K["Encrypting PIN pad<br/>encrypts on keypress"] --> S["ATM software<br/>sees only a locked box"]
+    S --> N["Network"]
+    N --> H["Bank HSM<br/>tamper-resistant"]
+    H --> V{"PIN correct?"}
+    V -- "yes / no only" --> B["Bank approves or declines"]
+```
+
+1. **Encrypt at the keypad.** The keypad itself encrypts the PIN as you press it.
+2. **The software sees a locked box.** The plain PIN never reaches the ATM's software.
+3. **Travel to the bank.** The encrypted block crosses the network.
+4. **Check inside the HSM.** A tamper-proof hardware box opens it and checks it inside. Only "yes" or "no" comes out.
+
+## The interview answer
+- **Encrypting PIN pad + HSM verification: the secret is decrypted only inside tamper-resistant hardware.** These are the rules set out in the PCI PIN Security requirements.
+
+**Words to say:** encrypting PIN pad, HSM, end-to-end encryption, key management, PCI PIN.
+
+## Follow-up questions
+
+**How is this different from hashing a password?**
+A password hash is checked by normal server code. Here the bank wants the PIN never to exist in plain text outside special hardware, so the check runs inside the HSM itself.
+
+**What does the HSM protect if someone steals the bank's server?**
+The keys live inside the HSM and are never exported in plain form. Stealing the server gives encrypted blocks but no way to open them.
+
+*Simplified, the classic interview answer, not any bank's confirmed design.*

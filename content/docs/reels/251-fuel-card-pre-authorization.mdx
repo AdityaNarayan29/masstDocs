@@ -1,0 +1,50 @@
+---
+title: "#251 · Filled petrol, so why a different amount on the card? (Dec 26 2026)"
+description: When the final amount isn't known, the merchant first asks the bank to hold an amount without taking it. After the service, the real amount is captured and the rest of the hold is released.
+reel: 251
+related:
+  - /sd/case-studies/stripe
+  - /sd/design-patterns/idempotency
+  - /sd/design-patterns/saga
+---
+
+> **Ek line yaad rakho:** Alag amount nahi, pehle hold, phir asli bill.
+
+## The problem
+You tap your card at a fuel pump. Your bank app shows one amount first, then a different one later. Was money taken twice? The pump doesn't know the final bill before you fill up. If it charged nothing upfront, it couldn't be sure the money exists. If it charged a guess, the bill would be wrong.
+
+## How it works (simplified)
+
+```mermaid
+sequenceDiagram
+    participant C as Card
+    participant P as Pump
+    participant B as Bank
+    C->>P: tap card
+    P->>B: authorize (hold a larger amount)
+    B-->>P: approved, amount blocked, not taken
+    Note over P: fuel is filled
+    P->>B: capture the real amount
+    B-->>C: only the real amount is charged
+    B-->>C: rest of the hold is released
+```
+
+1. **Authorize (hold).** The bank blocks an amount. It is not taken, just reserved. This is pre-authorization.
+2. **Serve.** The pump now knows the money is there, so it lets you fill.
+3. **Capture.** After filling, the merchant captures only what was used.
+4. **Release.** The rest of the hold comes back to you. Hotels and cabs use the same idea.
+
+## The interview answer
+- **Two-step card payment: authorization hold, then capture of the final amount, then release of the rest.**
+
+**Words to say:** pre-authorization, authorization hold, capture, release, two-phase payment.
+
+## Follow-up questions
+
+**What if the merchant never captures?**
+The hold expires after a while and the money is freed automatically. Your design should also release holds explicitly when an order is cancelled.
+
+**What if the capture request is sent twice because of a network retry?**
+Send it with an idempotency key tied to the authorization, so the bank captures once and returns the same result on the retry.
+
+*Simplified, the classic interview answer, not any bank's or pump's confirmed design. Whether a given pump uses a hold varies.*

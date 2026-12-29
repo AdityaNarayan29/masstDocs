@@ -1,0 +1,45 @@
+---
+title: "#254 · Lakhs of students, how does the site stay up? (Dec 26 2026)"
+description: Results don't change after publishing, so every result page is built ahead of time and pushed to CDN servers near each city. Requests are served from the nearest copy and never reach the database.
+reel: 254
+related:
+  - /sd/building-blocks/cdn
+  - /sd/building-blocks/cache-strategies
+  - /sd/fundamentals/capacity-planning
+---
+
+> **Ek line yaad rakho:** Site zinda isliye, kyunki page pehle se bana tha.
+
+## The problem
+On result day, lakhs of students enter their roll number in the same minute. Some sites freeze. The naive design builds each page on request: read the database, render, send. With that many people at once, the database becomes the bottleneck and everything waits on it.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    D["Results database"] --> G["Build every roll number's page<br/>ahead of time"]
+    G --> C["CDN servers in many cities"]
+    U["Student"] --> E["Nearest CDN server"]
+    C --> E
+    E -- "page served directly" --> U
+```
+
+1. **Results are fixed.** Once published, they don't change.
+2. **Build every page ahead of time.** Each roll number's page is pre-made.
+3. **Push to the CDN.** A copy sits near every city.
+4. **The database is never touched.** The nearest server hands over the page directly.
+
+## The interview answer
+- **Static generation + CDN caching for a read-only spike: pre-render, push to the edge, keep the origin out of the hot path.**
+
+**Words to say:** static site generation, pre-rendering, CDN, edge cache, read-heavy spike.
+
+## Follow-up questions
+
+**What if a result needs to be corrected after publishing?**
+Rebuild that one page and purge or invalidate it on the CDN. Everything else stays cached.
+
+**Doesn't a list of every roll number's page leak results?**
+Don't make the URL guessable from the roll number alone. Add a second field like date of birth to the key, or sign the URL.
+
+*Simplified, the classic interview answer, not any board's or site's confirmed design.*

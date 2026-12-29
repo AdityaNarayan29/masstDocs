@@ -1,0 +1,46 @@
+---
+title: "#258 · Took a photo, how does it know the place name? (Dec 27 2026)"
+description: The photo stores only latitude and longitude. The gallery puts the point into a grid cell of a place index and takes the nearest place name, then caches it so nearby photos don't ask again.
+reel: 258
+related:
+  - /sd/building-blocks/indexing
+  - /sd/building-blocks/cache-aside
+  - /sd/case-studies/uber
+---
+
+> **Ek line yaad rakho:** Photo mein bas numbers the, naam gallery ne joda.
+
+## The problem
+You take a photo at a stadium. Later the gallery shows the stadium and the city. But the camera never wrote a name. The photo only saved two numbers: latitude and longitude (the GPS tags in its metadata). Searching every place on Earth for the closest one, for every photo, would be far too slow.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Photo: latitude, longitude"] --> C{"In cache?"}
+    C -- "yes" --> N["Place name"]
+    C -- "no" --> G["Find grid cell"]
+    G --> I["Nearest place in that cell"]
+    I --> K["Save to cache"]
+    K --> N
+```
+
+1. **Only numbers.** The photo holds latitude and longitude.
+2. **Grid cell.** The gallery drops the point into a cell of a place index. This is reverse geocoding.
+3. **Nearest name.** It picks the closest place in that cell: the stadium and the city.
+4. **Cache.** The name is cached, so other photos from nearby don't need to ask again.
+
+## The interview answer
+- **Reverse geocoding: coordinates to the nearest place name using a spatial grid index, plus a cache.**
+
+**Words to say:** reverse geocoding, spatial index, grid cells, geohash, nearest neighbour, caching.
+
+## Follow-up questions
+
+**What if the nearest place is just across a cell border?**
+Check the neighbouring cells too, then pick the closest result.
+
+**Why cache by area instead of exact coordinates?**
+Two photos a few steps apart have slightly different numbers. Caching by cell or rounded coordinates lets them share one lookup.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

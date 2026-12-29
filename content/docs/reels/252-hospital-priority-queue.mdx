@@ -1,0 +1,45 @@
+---
+title: "#252 · Behind in line, but called first? (Dec 26 2026)"
+description: Every arrival gets a priority. The system always takes the highest priority first, and among equal priorities the earliest arrival. A heap gives the top item fast, and servers schedule jobs the same way.
+reel: 252
+related:
+  - /sd/dsa/patterns/heaps/heap
+  - /sd/building-blocks/task-queues
+  - /sd/building-blocks/message-queues
+---
+
+> **Ek line yaad rakho:** Pehle bulaya, kyunki line zaroorat ki hai.
+
+## The problem
+In an emergency room, someone who came after you gets called first. Isn't it first come, first served? If it were a plain line, an uncle who can't breathe would wait at the back behind people with minor problems. A straight line is fair by time, not by need.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    A["New arrival"] --> P["Assign priority"]
+    P --> H["Heap (priority queue)"]
+    H --> T{"Take the top"}
+    T -- "highest priority" --> N["Called next"]
+    T -- "tie" --> F["Earliest arrival first"]
+```
+
+1. **Priority queue.** Every arrival gets a priority.
+2. **Highest first.** The system always takes the top item.
+3. **FIFO tie-break.** Among equal priorities, whoever came first goes first.
+4. **Heap inside.** A heap keeps the top item ready even as people are added and removed. Servers schedule jobs and alerts the same way.
+
+## The interview answer
+- **Priority queue backed by a binary heap, with arrival time as the tie-breaker.**
+
+**Words to say:** priority queue, binary heap, FIFO tie-break, scheduling, triage.
+
+## Follow-up questions
+
+**Low-priority items might wait forever. How do you fix that?**
+Use aging: raise an item's priority the longer it waits, so it eventually reaches the top.
+
+**How do you keep the tie-break stable in a heap?**
+A heap alone doesn't keep insertion order. Store (priority, arrival sequence number) as the key, so equal priorities are ordered by who came first.
+
+*Simplified, the classic interview answer, not any hospital's confirmed process.*

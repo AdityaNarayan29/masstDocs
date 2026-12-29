@@ -1,0 +1,46 @@
+---
+title: "#250 · Restaurant nearby, so why 25 minutes? (Dec 26 2026)"
+description: A delivery ETA has two parts. Prep time is predicted from past data for that restaurant, dish and hour, travel time comes from route and traffic, and the sum keeps updating as new events arrive.
+reel: 250
+related:
+  - /sd/lld/case-studies/food-delivery
+  - /sd/case-studies/uber
+  - /sd/building-blocks/pub-sub
+---
+
+> **Ek line yaad rakho:** Restaurant paas tha, par kitchen ki line lambi.
+
+## The problem
+The restaurant is 2 km away. The rider is fast. So why does the app say 25 minutes? The naive answer is "look only at the distance" and promise 10 minutes. But the food isn't cooked yet, and in a rush the kitchen is slow. The rider just stands there waiting, and the promise breaks.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    H["Past data: this restaurant,<br/>this dish, this hour"] --> P["Predicted prep time"]
+    R["Route + traffic"] --> T["Travel time"]
+    P --> E["ETA = prep + travel"]
+    T --> E
+    L["Live events: accepted,<br/>food ready, rider moving"] --> E
+    E --> A["App shows ETA"]
+```
+
+1. **Prep time.** Predicted from history for that restaurant, that dish and that time of day.
+2. **Travel time.** Worked out from the route and the current traffic.
+3. **Add them.** That sum is the ETA you see.
+4. **Keep updating.** As the order moves (accepted, food ready, rider moving), new data comes in and the ETA is recalculated.
+
+## The interview answer
+- **ETA = predicted prep time + travel time, re-estimated on every new event.**
+
+**Words to say:** ETA prediction, prep time model, historical features, travel time, event-driven updates.
+
+## Follow-up questions
+
+**Why not just send the rider immediately?**
+The rider would wait at the restaurant while the food cooks. If you know the prep time, you can assign the rider so they arrive around when the food is ready.
+
+**What if the prediction is wrong?**
+Each new event (food ready, rider picked up) replaces a guess with a fact, so the ETA corrects itself. The errors also feed back into the model as training data.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

@@ -1,0 +1,48 @@
+---
+title: "#261 · Five stars, so why ranked lower? (Dec 27 2026)"
+description: Every place starts with some imaginary reviews at the city-wide average. A place with few real reviews is pulled towards that average, a place with thousands keeps its own rating, and ranking uses this score.
+reel: 261
+related:
+  - /sd/case-studies/news-feed
+  - /sd/fundamentals/estimate
+  - /sd/case-studies/typeahead
+---
+
+> **Ek line yaad rakho:** Paanch star kam reviews pe, isliye neeche.
+
+## The problem
+A new dhaba has a perfect 5 stars, yet it ranks below a 4.4-star restaurant. Why? The naive design ranks by plain average. Then three friends give the new place 5 stars, and it jumps above a restaurant with 5,000 reviews. Three people's opinion lands at the top.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    M["City-wide average"] --> I["Add some imaginary reviews<br/>at that average"]
+    R["Real reviews"] --> B["Bayesian average"]
+    I --> B
+    B --> F{"How many real reviews?"}
+    F -- "few" --> A["Pulled towards the city average"]
+    F -- "thousands" --> O["Stays near its own rating"]
+    A --> K["Rank by this score"]
+    O --> K
+```
+
+1. **Start with imaginary reviews.** Each restaurant begins with some fake reviews at the city's average. This is the Bayesian average.
+2. **Few reviews get pulled in.** A place with three reviews moves towards the city average.
+3. **Many reviews hold their ground.** A place with thousands stays at its real rating.
+4. **Rank by this score**, not the plain average.
+
+## The interview answer
+- **Bayesian (weighted) average: score = (C × m + sum of ratings) / (C + number of ratings), where m is the global mean and C is the number of imaginary reviews.**
+
+**Words to say:** Bayesian average, prior, global mean, confidence, weighted rating.
+
+## Follow-up questions
+
+**How do you pick C, the number of imaginary reviews?**
+It sets how much evidence a place needs before its own rating dominates. A common choice is around the typical review count of places in that category.
+
+**Should old reviews count as much as new ones?**
+Often not. You can add time decay so recent reviews weigh more, on top of the Bayesian prior.
+
+*Simplified, the classic interview answer, not any app's confirmed design. The 5-star and 5,000-review numbers are illustrative.*

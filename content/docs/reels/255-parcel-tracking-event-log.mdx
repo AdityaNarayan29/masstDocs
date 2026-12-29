@@ -1,0 +1,45 @@
+---
+title: "#255 · A parcel's whole story, minute by minute? (Dec 26 2026)"
+description: Every scan is a new event that is only appended, never edited or deleted. Current status is the last event, the full history is all events in order, and a mistake is fixed by appending a correcting event.
+reel: 255
+related:
+  - /sd/design-patterns/event-sourcing
+  - /sd/design-patterns/cqrs
+  - /sd/observability/logging
+---
+
+> **Ek line yaad rakho:** Kahaani poori, kyunki kisi ne kuch mitaya nahi.
+
+## The problem
+The tracking page shows every step of your parcel with a time: packed, loaded, reached the hub. How does it remember all of it? The naive design keeps one status field and overwrites it at each scan. Then the old steps are gone, and you can't show the story.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S1["Scan: packed"] --> L["Event log<br/>append only"]
+    S2["Scan: on truck"] --> L
+    S3["Scan: at hub"] --> L
+    L --> N["Status now = last event"]
+    L --> F["Full story = all events in order"]
+```
+
+1. **Every scan writes a new event**, with the time.
+2. **Old events stay as they are.** Nothing is edited.
+3. **Append only.** Events are never changed or deleted. This is an event log.
+4. **Read it two ways.** Current status: read the last event. Full story: read all events in order.
+
+## The interview answer
+- **Append-only event log (event sourcing): state is derived from the sequence of events.**
+
+**Words to say:** event sourcing, append-only log, immutable events, derived state, audit trail.
+
+## Follow-up questions
+
+**What if a scan was wrong?**
+Don't delete it. Append a correcting event, so the history stays honest and auditable.
+
+**Reading every event for every status check sounds slow.**
+Keep a small "current status" view that is updated whenever an event is appended. The log stays the source of truth.
+
+*Simplified, the classic interview answer, not any courier's confirmed design.*

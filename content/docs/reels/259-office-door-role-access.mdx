@@ -1,0 +1,47 @@
+---
+title: "#259 · One card, but not every door? (Dec 27 2026)"
+description: The card only carries your ID. The system maps people to roles and roles to permissions, so the door checks your role. When a team changes, the role changes once instead of every door's list.
+reel: 259
+related:
+  - /sd/security/authorization
+  - /sd/security/authentication
+  - /sd/security/api-security
+---
+
+> **Ek line yaad rakho:** Card ek, par darwaza role dekhta hai.
+
+## The problem
+Your office card opens your floor but not the server room. The naive design gives each door its own list of allowed people. Then every time someone joins, leaves or changes team, someone has to edit a hundred door lists, and some get missed.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    C["Card: only your ID"] --> D["Door"]
+    D --> S["Access system"]
+    S --> R["ID → role<br/>employee, IT, guard"]
+    R --> P["Role → permissions"]
+    P --> V{"Allowed here?"}
+    V -- "yes" --> O["Door opens"]
+    V -- "no" --> X["Stays shut"]
+```
+
+1. **The card carries only your ID**, nothing else.
+2. **ID to role.** The door asks the system: what role is this ID? Employee, IT or guard.
+3. **Role to permission.** An employee gets their own floor, not the server room. This is role-based access control.
+4. **Team changed?** A hundred doors don't change. Only your role does.
+
+## The interview answer
+- **Role-based access control: users map to roles, roles map to permissions, checks go through the role.**
+
+**Words to say:** RBAC, roles, permissions, least privilege, authorization.
+
+## Follow-up questions
+
+**What if one person needs one extra door?**
+Avoid a one-off role explosion. Add a small per-user exception, or move to attribute-based rules (time, location, department) when roles get too fine-grained.
+
+**Why not store the permissions on the card itself?**
+Then changing access means reissuing cards. Keeping only the ID on the card means a change on the server applies immediately, and a lost card can be blocked in one place.
+
+*Simplified, the classic interview answer, not any company's confirmed design.*

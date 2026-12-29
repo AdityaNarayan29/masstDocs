@@ -1,0 +1,43 @@
+---
+title: "#262 · Song plays, how do lyrics stay in sync? (Dec 27 2026)"
+description: Every lyric line is stored with its start time. The player reads the current playback position and finds the line whose start is the latest one before now, so pause, seek and skip keep the lyrics in sync without a separate timer.
+reel: 262
+related:
+  - /sd/dsa/patterns/arrays-strings/binary-search
+  - /sd/case-studies/youtube
+---
+
+> **Ek line yaad rakho:** Lyrics timer nahi, gaane ki ghadi dekhte hain.
+
+## The problem
+A song plays and the lyrics highlight line by line, right on time. The naive answer: give each line a few seconds and run a timer. But pause the song or skip ahead, and the timer runs off on its own. The lyrics land on the wrong line.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    F["Lyrics file<br/>each line + start time"] --> B["Binary search"]
+    P["Player: current playback time"] --> B
+    B --> L["Line with the latest start<br/>before now"]
+    L --> H["Highlight it"]
+```
+
+1. **Timestamps per line.** Each line is stored with its start time, like 1:12 (LRC-style tags).
+2. **Read the song's clock.** The player keeps reading the song's current time.
+3. **Find the line.** It picks the line whose start is the latest one before now.
+4. **Binary search.** The lookup uses binary search. Pause or skip, the line stays correct on its own.
+
+## The interview answer
+- **Time-stamped lyric lines + lookup by playback position (binary search), not an independent timer.**
+
+**Words to say:** timestamps, LRC, playback position, binary search, single source of truth.
+
+## Follow-up questions
+
+**Why binary search instead of just moving to the next line?**
+Moving forward works while the song plays normally. A seek can jump anywhere, and binary search finds the right line directly from any position.
+
+**How would you do word-by-word karaoke highlighting?**
+Store a start time for each word as well, and run the same lookup within the current line.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

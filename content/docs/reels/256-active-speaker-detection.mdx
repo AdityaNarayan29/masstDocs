@@ -1,0 +1,44 @@
+---
+title: "#256 · How does the speaker get the big tile? (Dec 26 2026)"
+description: Each client sends its audio level with its audio packets. The server averages levels over a short window and switches the active speaker only when a new voice stays loudest for a while, so a cough doesn't make the layout jump.
+reel: 256
+related:
+  - /sd/ai/edges/voice
+  - /sd/communication/websockets
+  - /sd/case-studies/slack
+---
+
+> **Ek line yaad rakho:** Bada wahi hota hai jo tik ke bolta hai.
+
+## The problem
+In a video call, whoever is talking gets the big tile. The naive answer: enlarge whoever is loudest right now. But then someone's mixer starts, or someone coughs, and the screen keeps jumping between people.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Each phone"] -- "audio level in each packet" --> S["Server"]
+    S --> A["Average over a short window"]
+    A --> C{"New voice loudest<br/>for a while?"}
+    C -- "yes" --> W["Switch active speaker"]
+    C -- "no, just a spike" --> K["Keep current speaker"]
+```
+
+1. **Every phone reports its level.** The audio level travels with the audio packets (the RTP audio-level header extension, [IETF RFC 6464](https://www.rfc-editor.org/rfc/rfc6464)).
+2. **Average, not a spike.** The server looks at a short window, not one loud moment.
+3. **Hysteresis.** The speaker changes only when the new voice stays on top for a bit. So the screen doesn't jump.
+
+## The interview answer
+- **Active speaker detection: per-packet audio levels, smoothed over a window, with hysteresis before switching.**
+
+**Words to say:** active speaker detection, audio level, RFC 6464, smoothing, hysteresis.
+
+## Follow-up questions
+
+**Why send the level instead of having the server decode all audio?**
+The server can read the level from the packet header without decoding the audio. That is far cheaper when it forwards many streams.
+
+**Two people talk at once. What happens?**
+The one who stays loudest over the window wins. Many apps also show a small "speaking" indicator for others, so nobody is hidden.
+
+*Audio level per packet: IETF RFC 6464. The rest is simplified, the classic interview answer, not any app's confirmed design.*

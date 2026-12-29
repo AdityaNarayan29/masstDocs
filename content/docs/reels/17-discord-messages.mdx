@@ -1,0 +1,55 @@
+---
+title: "#17 · How Discord stores trillions of messages"
+description: Discord went from one MongoDB to 177 Cassandra nodes to 72 ScyllaDB nodes. The two moves that fixed it, request coalescing and a database without garbage-collection pauses, and how to say it in an interview.
+reel: 17
+related:
+  - /sd/building-blocks/sharding
+  - /sd/building-blocks/consistent-hashing
+  - /sd/building-blocks/cache-aside
+  - /sd/fundamentals/latency-throughput
+---
+
+> **Ek line yaad rakho:** sab ek hi cheez maange, toh database se ek hi baar poochho.
+
+## The problem
+- **2015:** the first version was built in under two months, with every message in one MongoDB replica set. Around November 2015, at 100 million stored messages, the data and the index no longer fit in RAM ([Discord, Jan 2017](https://discord.com/blog/how-discord-stores-billions-of-messages)).
+- **2017:** they moved to Cassandra, a 12-node cluster with replication factor 3.
+- **Early 2022:** the same cluster had grown to **177 nodes** holding trillions of messages ([Discord, Mar 2023](https://discord.com/blog/how-discord-stores-trillions-of-messages)).
+- **What hurt:** *hot partitions* (one very busy channel raised latency across the cluster), compaction backlogs, and JVM garbage-collection pauses that caused latency spikes. Latency was unpredictable and on-call was frequently paged.
+
+## How they fixed it
+
+```mermaid
+flowchart LR
+    A["API"] --> B["Rust data service<br/>(routed by channel ID)"]
+    B -->|"1 query for many<br/>identical requests"| C["ScyllaDB<br/>72 nodes"]
+```
+
+1. **A data-service layer in Rust** between the API and the database: roughly one gRPC endpoint per database query, no business logic.
+2. **Request coalescing:** if many users ask for the same row at the same moment, the database is queried once. The first request starts the work; the others subscribe to its result.
+3. **Consistent-hash routing by channel ID:** every request for a channel lands on the same data-service instance, which is what makes coalescing work.
+4. **Cassandra → ScyllaDB:** same data model, no JVM garbage collector. **177 Cassandra nodes became 72 ScyllaDB nodes** (about 9 TB per node, up from about 4 TB).
+5. **The migration:** a Rust migrator moved messages at up to **3.2 million per second**; its estimate was **nine days**, against three months for the earlier tool. The messages database switched over in **May 2022**.
+
+| p99 latency | Cassandra | ScyllaDB |
+|---|---|---|
+| Reading old messages | 40–125 ms | 15 ms |
+| Inserting a message | 5–70 ms | 5 ms |
+
+## The interview answer: hot partitions and request coalescing
+- **Hot partition:** one key (here, a busy channel) gets far more traffic than the rest. Adding nodes doesn't help, because that key still lives on the same few replicas.
+- **Fix the access pattern first:** put a service in front of the database that **coalesces** identical in-flight reads (also called *singleflight*), and route by key with **consistent hashing** so identical requests meet on one instance.
+- **Pick an engine for predictable tail latency:** long GC pauses show up as p99 spikes even when the average looks fine.
+- **Migrate without downtime:** copy data in bulk with a fast migrator, then switch reads over once it is verified.
+
+**Words to say:** hot partition, request coalescing, consistent hashing, p99 latency, GC pause, data-service layer.
+
+## Follow-up questions
+
+**Why not just keep adding Cassandra nodes?**
+They did: 12 nodes became 177. More nodes meant more maintenance and more machines that could pause, and a hot channel still sits on its own replicas. Reducing duplicate reads and removing GC pauses fixed the cause.
+
+**What if a data-service instance goes down?**
+The hash ring sends that channel's traffic to another instance, and in-flight requests are retried. Coalescing only saves work; the database is still the source of truth, so nothing is lost.
+
+*Simplified from Discord's engineering blog (Jan 2017 and Mar 2023). Not affiliated with Discord or ScyllaDB.*

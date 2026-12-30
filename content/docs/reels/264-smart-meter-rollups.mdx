@@ -1,0 +1,44 @@
+---
+title: "#264 · Electricity bill, hour by hour? (Dec 27 2026)"
+description: A smart meter sends a reading every few minutes. Raw readings are summed into hourly buckets and hourly buckets into daily ones (rollups), so the app reads a few precomputed numbers instead of adding up every raw point when you open the graph.
+reel: 264
+related:
+  - /sd/fundamentals/scalability
+  - /sd/system-components/db
+  - /sd/dsa/patterns/arrays-strings/prefix-sum
+---
+
+> **Ek line yaad rakho:** Hisaab pehle se juda tha, isliye turant.
+
+## The problem
+Crores of homes, each meter sending a reading every few minutes. If the app added up all raw readings every time someone opened the hourly graph, every open would scan a huge pile of points.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    R["Raw readings<br/>every few minutes"] --> H["Hourly bucket<br/>sum per hour"]
+    H --> D["Daily bucket<br/>sum per day"]
+    D --> A["App graph"]
+    H --> A
+```
+
+1. **Raw points.** The meter sends a reading every few minutes. Raw data is kept only for a short time.
+2. **Hourly rollup.** After each hour, that hour's readings are summed into one number.
+3. **Daily rollup.** At the end of the day, the hourly numbers are summed into one daily number.
+4. **Read precomputed.** The app reads these ready numbers, so the graph opens instantly.
+
+## The interview answer
+- **Time-series rollups (raw → hourly → daily aggregates) with retention per level.**
+
+**Words to say:** time-series database, downsampling, rollup, retention policy, precomputed aggregates.
+
+## Follow-up questions
+
+**A reading arrives late, after the hour was rolled up. What now?**
+Recompute that hour's bucket (and the day above it) when late data arrives, or keep a short grace window before closing a bucket.
+
+**Why not keep raw data forever?**
+Storage grows without limit and almost no one reads minute-level data from last year; the rollups answer the questions people actually ask.
+
+*Simplified, the classic interview answer, not any utility's confirmed design.*

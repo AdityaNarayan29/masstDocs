@@ -1,0 +1,42 @@
+---
+title: "#272 · New SIM company, same number. How? (Dec 28 2026)"
+description: When a number is ported, a common database records which operator now serves it. Before connecting a call, the network looks the number up in that list and routes the call there, because the number's first digits still point to the old operator.
+reel: 272
+related:
+  - /sd/building-blocks/dns
+  - /sd/building-blocks/cache-aside
+---
+
+> **Ek line yaad rakho:** Number pehchaan hai, pata list mein likha hai.
+
+## The problem
+You left your old operator for a new one but kept your number. Now when a friend calls, it rings on the new network. The naive answer: look at the first digits to know the operator. After porting, those digits still belong to the old one, so the call would go to the wrong place.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Port request done"] --> DB["Common database<br/>number → current operator"]
+    C["Incoming call"] --> L["Lookup the number"]
+    DB --> L
+    L --> R["Route to the operator<br/>written in the list"]
+```
+
+1. **Record on port.** When the port completes, a shared list notes the number's new operator.
+2. **Look up before routing.** For each call, the network checks the number in that list.
+3. **Route by the list.** The call goes to the operator written there, not the one the digits suggest.
+
+## The interview answer
+- **A central lookup (number → current operator) consulted before routing; the number is an identity, not an address.**
+
+**Words to say:** indirection, central lookup, routing, cache with invalidation, identity vs address.
+
+## Follow-up questions
+
+**Isn't a lookup on every call slow?**
+Operators keep a local copy of the list and update it when ports happen, so the lookup is local and fast.
+
+**What happens during the port itself?**
+There is a short switch-over window; the list is updated at a fixed time so every network changes routing together.
+
+*Simplified, the classic interview answer, not any operator's or India's MNP system's confirmed design.*

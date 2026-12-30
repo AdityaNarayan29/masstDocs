@@ -1,0 +1,46 @@
+---
+title: "#273 · 11 characters in an IFSC: what does each do? (Dec 28 2026)"
+description: The IFSC is not random. Per RBI, it is 11 characters, the first four identify the bank, the fifth is kept 0 and the last six identify the branch. Payments route by the bank part first, and a lookup table turns the full code into the branch name and address.
+reel: 273
+related:
+  - /sd/building-blocks/indexing
+  - /sd/dsa/patterns/arrays-strings/hashing
+---
+
+> **Ek line yaad rakho:** Code mein hi raasta likha hai, bas padhna seekho.
+
+## The problem
+A transfer form asks for the IFSC. You type 11 characters and the bank and branch name appear instantly. The naive answer: give every branch a random number. But a random number tells you neither the bank nor the route, so every lookup means searching the whole list.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    I["IFSC: 11 characters"] --> B["First 4: bank"]
+    I --> Z["5th: 0"]
+    I --> R["Last 6: branch"]
+    B --> P["Route the payment to the bank"]
+    I --> T["Lookup table"]
+    T --> N["Branch name + address"]
+```
+
+1. **Structured code.** RBI's 2013 technical committee report: "The IFSC is an 11 digit alpha numeric code, with the first four digits identifying the bank, fifth is numeric (kept 0) and the last six digits represent the bank branch."
+2. **Route by the bank part.** The first four characters send the payment towards the right bank.
+3. **Lookup for details.** The full code is a key in a table that returns the branch name and address.
+
+## The interview answer
+- **A structured identifier (bank part + branch part) so routing reads the prefix, plus a lookup table for the details.**
+
+**Words to say:** structured identifier, prefix routing, lookup table, key design, validation.
+
+## Follow-up questions
+
+**How do you catch a typo before sending money?**
+Validate the format (4 letters, a 0, 6 characters) and check the code exists in the table before the transfer.
+
+**What happens when a branch merges or closes?**
+The table maps the old code to the new branch for a while, so old saved payees still work.
+
+Source: [RBI, Report of the Technical Committee to Examine Uniform Routing Code and Account Number Structure (2013)](https://www.rbi.org.in/Scripts/PublicationReportDetails.aspx?ID=695).
+
+*Simplified, the classic interview answer, not any bank's or payment system's confirmed design.*

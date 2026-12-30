@@ -1,0 +1,44 @@
+---
+title: "#265 · Three episodes in: \"Are you still watching?\" (Dec 27 2026)"
+description: The TV doesn't see you. The player counts how many episodes autoplayed with no input at all. After a limit it pauses and asks, and any button press resets the count, which saves the viewer's data and the server's bandwidth.
+reel: 265
+related:
+  - /sd/case-studies/netflix
+  - /sd/building-blocks/heartbeat
+---
+
+> **Ek line yaad rakho:** Kyunki teen episode se tumne kuch dabaya hi nahi.
+
+## The problem
+After a few episodes in a row, the app asks "Are you still watching?". Many people think the TV saw them fall asleep. It didn't: most TVs have no camera, and no app should watch you.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    E["Episode ends"] --> I{"Any input since<br/>last reset?"}
+    I -- yes --> R["Counter = 0"] --> P["Autoplay next"]
+    I -- no --> C["Counter + 1"]
+    C --> L{"Counter ≥ limit?"}
+    L -- no --> P
+    L -- yes --> Q["Pause + ask"]
+```
+
+1. **Count autoplays.** The player counts episodes that started on their own with no tap or remote press.
+2. **Ask at the limit.** After a few such episodes, it pauses and asks.
+3. **Any input resets.** Press any button and the count goes back to zero.
+
+## The interview answer
+- **An inactivity counter on autoplay: no input → pause and prompt; any input resets it.**
+
+**Words to say:** inactivity timeout, autoplay counter, bandwidth saving, client-side state.
+
+## Follow-up questions
+
+**Should the counter live on the device or the server?**
+On the device: it needs input events, and it works the same offline. The server can still cap a session that streams for very long.
+
+**Why episodes and not minutes?**
+Pausing between episodes doesn't cut a story in the middle; some apps also use a time limit.
+
+*Simplified, the classic interview answer, not any app's confirmed design. The exact limit varies by app.*

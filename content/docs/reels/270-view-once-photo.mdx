@@ -1,0 +1,44 @@
+---
+title: "#270 · A photo opens once, then it's gone. How? (Dec 28 2026)"
+description: The media carries a view-once flag. The server keeps it only until it is delivered, the receiving app never saves it to the gallery, shows it once, deletes its copy when it is closed, and the chat keeps only an "opened" marker.
+reel: 270
+related:
+  - /sd/case-studies/whatsapp
+  - /sd/security/encryption
+---
+
+> **Ek line yaad rakho:** Dikhao ek baar, rakho kahin nahi.
+
+## The problem
+A friend sends a view-once photo. You open it, close it, and the chat only says "opened". The naive answer: send a normal photo and just hide the button. But the photo would still sit in the gallery, and anyone could take it out.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S["Sender: photo + view-once flag"] --> V["Server keeps it<br/>only until delivered"]
+    V --> R["Receiver app<br/>not saved to gallery"]
+    R --> O["Shown once"]
+    O --> D["Closed → app deletes its copy"]
+    D --> M["Chat keeps only 'opened'"]
+```
+
+1. **A flag travels with the photo.** The message says "view once".
+2. **Server keeps it briefly.** Only until it is delivered.
+3. **Never in the gallery.** The app keeps it in its own storage, shows it once, and deletes it when you close it.
+4. **Only a marker stays.** The chat shows "opened".
+
+## The interview answer
+- **A view-once flag + server deletes after delivery + the client shows once and deletes, keeping only an opened marker.**
+
+**Words to say:** ephemeral media, view-once flag, delete after delivery, client-side deletion, receipt marker.
+
+## Follow-up questions
+
+**What if the receiver's phone is offline for days?**
+The server keeps the encrypted media until delivery or until a delivery deadline passes, then deletes it.
+
+**Can the system stop a photo of the screen?**
+No. An app can make screenshots harder on some phones, but no system can stop another camera.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

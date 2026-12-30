@@ -1,0 +1,48 @@
+---
+title: "#271 · Never met, still suggested? (Dec 28 2026)"
+description: The social graph stores people as nodes and friendships as edges. For you, the system walks to your friends' friends, counts for each one how many of your friends link to them, drops people who are already your friends, and suggests the highest counts first.
+reel: 271
+related:
+  - /sd/dsa/patterns/graphs/dfs-bfs
+  - /sd/lld/case-studies/linkedin-connections
+  - /sd/case-studies/instagram
+---
+
+> **Ek line yaad rakho:** Tumhare dost hi batate hain, agla dost kaun.
+
+## The problem
+The app suggests an old school friend. You never saved their number and never chatted. Below the name it says "5 mutual friends". The naive answer: compare every user with every other user. With crores of users, that never finishes.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    Y["You"] --> A["Friend A"]
+    Y --> B["Friend B"]
+    A --> C["Candidate X"]
+    B --> C
+    A --> D["Candidate Y"]
+    C --> K["Count mutuals<br/>X = 2, Y = 1"]
+    D --> K
+    K --> S["Drop existing friends<br/>sort by count → suggest"]
+```
+
+1. **Graph.** People are nodes; each friendship is an edge.
+2. **Two hops.** Start from you, go to your friends, then to their friends.
+3. **Count mutuals.** For each candidate, count how many of your friends connect to them.
+4. **Filter and rank.** Remove people already your friends and suggest the highest counts first.
+
+## The interview answer
+- **Friends of friends (2-hop BFS) on the social graph, ranked by mutual-friend count.**
+
+**Words to say:** social graph, adjacency list, 2-hop traversal, mutual friend count, offline precomputation.
+
+## Follow-up questions
+
+**A celebrity has crores of friends. Doesn't that explode?**
+Cap or sample very large friend lists and precompute suggestions in an offline batch job.
+
+**What else can improve the ranking?**
+Signals like the same school, city or workplace, and how recently the mutual friends connected.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

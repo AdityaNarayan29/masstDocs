@@ -1,0 +1,44 @@
+---
+title: "#267 · Typed in Roman, how did it turn into Hindi? (Dec 28 2026)"
+description: The keyboard turns one Roman spelling into several possible Hindi-script candidates, then a language model scores each one using the words typed before it. The most likely candidate goes on screen and the rest become suggestions.
+reel: 267
+related:
+  - /sd/case-studies/typeahead
+  - /sd/dsa/patterns/trees/trie
+  - /sd/ai/inference/sampling
+---
+
+> **Ek line yaad rakho:** Ek spelling, kai roop, sahi wala context se.
+
+## The problem
+You type "kya haal hai" in Roman letters and the keyboard writes it in Hindi script. A fixed letter-to-letter rule fails, because people spell the same word many ways ("hai", "hae", "he"), and one rule would produce the wrong letters.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    R["Roman input: 'hai'"] --> G["Candidate generator<br/>several Hindi spellings"]
+    G --> L["Language model<br/>score with previous words"]
+    P["Previous words"] --> L
+    L --> T["Top candidate on screen"]
+    L --> S["Others as suggestions"]
+```
+
+1. **Candidates.** For each Roman spelling, the keyboard makes several possible Hindi-script forms.
+2. **Score with context.** A language model checks which form is most likely after the words you already typed.
+3. **Pick and suggest.** The top-scoring form goes on screen; the others show as suggestions.
+
+## The interview answer
+- **Candidate generation + language-model ranking with context, instead of a fixed letter map.**
+
+**Words to say:** transliteration, candidate generation, language model, context, ranking, on-device model.
+
+## Follow-up questions
+
+**How do you keep it fast while typing?**
+Run a small model on the phone and limit the number of candidates per word.
+
+**How does it learn the user's own spellings?**
+Keep a small personal dictionary on the device and boost words the user picked before.
+
+*Simplified, the classic interview answer, not any keyboard's confirmed design.*

@@ -1,0 +1,44 @@
+---
+title: "#260 · Data hits 80%, how is the alert instant? (Dec 27 2026)"
+description: Every usage record updates your data counter, and that same update checks whether a threshold was crossed. Crossing it emits one event and sets a flag, so the SMS goes out once, with no scan over every user.
+reel: 260
+related:
+  - /sd/building-blocks/message-queues
+  - /sd/case-studies/notification-system
+  - /sd/building-blocks/pub-sub
+---
+
+> **Ek line yaad rakho:** Data line paar hua, toh alert ek hi baar.
+
+## The problem
+You are watching videos on your phone and, the moment your data crosses 80%, an SMS arrives, just once. The naive answer: check every user's usage every minute. With crores of users, that scan never ends, and it would send the same alert again and again.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    U["Usage record"] --> C["Counter += usage"]
+    C --> T{"Crossed 80% or 100%?"}
+    T -- no --> X["Nothing"]
+    T -- "yes, flag not set" --> E["Emit one event + set flag"]
+    E --> Q["Queue"] --> S["SMS sender"]
+```
+
+1. **Update and check together.** Each usage record adds to the counter, and the same step checks whether a threshold was crossed.
+2. **One event per threshold.** Crossing 80% emits one event and sets an "already sent" flag for this cycle.
+3. **Queue to the notifier.** The event goes through a queue to the SMS sender. At 100% the same happens once more.
+
+## The interview answer
+- **Threshold-crossing events on the write path + a per-threshold "sent" flag + a queue to the notifier. No periodic scan.**
+
+**Words to say:** threshold event, write path, idempotent alert, flag per billing cycle, message queue.
+
+## Follow-up questions
+
+**What if two usage records cross the line at the same moment?**
+Set the flag with an atomic compare-and-set, so only one of them wins and emits the event.
+
+**When do the flags reset?**
+At the start of each billing cycle, together with the counter.
+
+*Simplified, the classic interview answer, not any operator's confirmed design.*

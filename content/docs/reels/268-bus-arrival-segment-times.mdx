@@ -1,0 +1,44 @@
+---
+title: "#268 · The stop says the bus is 4 minutes away. How? (Dec 28 2026)"
+description: The route is cut into stop-to-stop segments. Each segment's travel time at this hour comes from history, the bus sends its location every few seconds, and the ETA is the sum of the remaining segments, recomputed on every ping.
+reel: 268
+related:
+  - /sd/case-studies/uber
+  - /sd/dsa/patterns/arrays-strings/prefix-sum
+  - /sd/dsa/patterns/graphs/shortest-paths
+---
+
+> **Ek line yaad rakho:** Poori sadak ka average nahi, har tukde ka hisaab.
+
+## The problem
+The app said 4 minutes and the bus came on time, even in traffic. The naive answer is distance divided by average speed. But signals, crowds and office hours make every stretch of road behave differently.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    G["GPS ping from the bus"] --> W["Which segment is it on?"]
+    H["History: time per segment<br/>at this hour"] --> S["Sum remaining segments"]
+    W --> S
+    S --> E["ETA on the stop / app"]
+```
+
+1. **Segments.** The route is split into small stop-to-stop pieces.
+2. **History per hour.** Each piece has a typical travel time for this hour of the day.
+3. **Live position.** The bus sends its location every few seconds.
+4. **Re-sum on every ping.** ETA = the remaining pieces' times added up, updated with each ping.
+
+## The interview answer
+- **Segment-based ETA: historical segment times by hour + live GPS position, recomputed on every ping.**
+
+**Words to say:** segments, historical travel times, time-of-day buckets, GPS ping, ETA recomputation.
+
+## Follow-up questions
+
+**There's a jam right now that history doesn't know about. What then?**
+Blend in live speeds from other buses on the same segments over the last few minutes.
+
+**GPS jumps around. How do you place the bus on the route?**
+Snap each ping to the nearest point on the known route (map matching) before choosing the segment.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

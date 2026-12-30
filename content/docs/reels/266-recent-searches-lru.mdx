@@ -1,0 +1,45 @@
+---
+title: "#266 · Why does the oldest recent search vanish? (Dec 27 2026)"
+description: Recent searches are an LRU list. A new search goes on top, a repeated one moves back to the top, and when the list is full the least recently used one falls off. A hash map plus a doubly linked list makes every step O(1).
+reel: 266
+related:
+  - /sd/lld/case-studies/cache-lru-lfu
+  - /sd/dsa/patterns/linked-list/linked-list
+  - /sd/building-blocks/cache-strategies
+---
+
+> **Ek line yaad rakho:** Purana isliye gayab, kyunki tumne use yaad nahi kiya.
+
+## The problem
+You searched Goa, Delhi and Pune in a flight app. Later you searched Delhi again, and it jumped to the top. A few searches later, the oldest one quietly disappeared. Who decides what goes?
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    S["New search"] --> H{"In hash map?"}
+    H -- yes --> M["Move its node to the top"]
+    H -- no --> A["Add a node on top"]
+    A --> F{"List full?"}
+    F -- yes --> E["Remove the bottom node<br/>(least recently used)"]
+```
+
+1. **New on top.** Every new search is added at the top of the list.
+2. **Repeat moves up.** Searching again moves that entry back to the top.
+3. **Full list evicts.** When the list is full, the bottom entry, the least recently used, is removed.
+4. **O(1) steps.** A hash map finds the entry, and a doubly linked list moves or removes it in one step.
+
+## The interview answer
+- **LRU eviction with a hash map + doubly linked list.**
+
+**Words to say:** LRU, least recently used, hash map + doubly linked list, O(1) get and put, eviction.
+
+## Follow-up questions
+
+**Why not a plain array?**
+Moving an item to the front of an array shifts every other item, which is O(n). The linked list does it in O(1).
+
+**When is LFU better than LRU?**
+When how often something is used matters more than how recently, for example a few favourite searches you repeat every week.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

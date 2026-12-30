@@ -1,0 +1,47 @@
+---
+title: "#269 · Payment pending, then success on its own? (Dec 28 2026)"
+description: When the bank's answer doesn't arrive in time, the payment is in an unknown state. The app must not guess. A job keeps asking the bank with the transaction ID until there is a final answer, and the status becomes final exactly once.
+reel: 269
+related:
+  - /sd/design-patterns/idempotency
+  - /sd/design-patterns/retry
+  - /sd/case-studies/stripe
+---
+
+> **Ek line yaad rakho:** Pata nahi, toh andaaza mat lagao, pooch lo.
+
+## The problem
+You paid by UPI at a petrol pump and the screen said "pending". Ten minutes later, without doing anything, you got "payment successful". The naive answer: no reply means failed, so send it again. But the bank may already have debited the money, and a second send would debit you twice.
+
+## How it works (simplified)
+
+```mermaid
+flowchart LR
+    P["Payment sent"] --> T{"Answer in time?"}
+    T -- yes --> F["Final status"]
+    T -- no --> U["PENDING (unknown)"]
+    U --> J["Reconciliation job<br/>status check by transaction ID"]
+    J --> B{"Bank's answer"}
+    B -- "not final" --> J
+    B -- success --> S["SUCCESS (once)"]
+    B -- failed --> R["Money returned (once)"]
+```
+
+1. **Unknown is a state.** Pending means "we don't know yet", not "failed".
+2. **Ask, don't resend.** A job checks the status with the same transaction ID, again and again.
+3. **Final once.** When the answer is final, the status changes exactly once: success, or the money goes back.
+
+## The interview answer
+- **Treat timeouts as an unknown state and reconcile by transaction ID; never retry the debit blindly.**
+
+**Words to say:** unknown state, reconciliation, status check API, transaction ID, idempotency, exactly-once final state.
+
+## Follow-up questions
+
+**How often should the job ask?**
+Quickly at first, then with growing gaps (backoff), with a cut-off after which the case goes to a dispute flow.
+
+**What stops a double debit if the user taps Pay again?**
+An idempotency key on the payment request, so the same request is processed only once.
+
+*Simplified, the classic interview answer, not NPCI's, any bank's or any app's confirmed design.*

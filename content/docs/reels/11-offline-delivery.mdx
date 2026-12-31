@@ -1,0 +1,54 @@
+---
+title: "#11 · Your friend's phone is off. Where does your message wait?"
+description: Your message goes to a gateway server and waits in your friend's inbox on the server, not in the air. Push wakes their app, the inbox delivers it, and each tick is an acknowledgement. How to say it in an interview.
+reel: 11
+related:
+  - /sd/case-studies/whatsapp
+  - /sd/communication/websockets
+  - /sd/building-blocks/message-queues
+  - /sd/case-studies/notification-system
+---
+
+> **Ek line yaad rakho:** message server pe wait karta hai. Na tumhare phone pe, na hawa mein.
+
+## The problem
+You hit send while your friend's phone is switched off. The message can't reach them, but your app shows a tick and the message arrives hours later. Where was it all that time?
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant A as Your phone
+    participant G as Gateway / inbox
+    participant B as Friend's phone
+    A->>G: message (one open connection)
+    G-->>A: saved: single tick
+    Note over G: friend offline, message waits in their inbox
+    G->>B: push notification wakes the app
+    B->>G: app connects
+    G->>B: message delivered, server copy deleted
+    B-->>G: delivered: double tick
+    B-->>G: chat opened: read
+```
+
+1. Your phone keeps **one open connection** to a gateway server. The message goes there and is **stored**: that's the single tick.
+2. Friend offline → the message waits in their **inbox on the server**.
+3. When the phone comes online, a **push notification** wakes the app; it connects and the inbox sends the message, then deletes its copy.
+4. Each tick is an **acknowledgement**: delivered, then read.
+
+## The interview answer
+- **Persistent connections** (WebSocket or similar) to a gateway, with a **per-user inbox** (store-and-forward) for offline users.
+- **Push notifications** only wake the app; the message itself comes over the app's own connection.
+- **Acks** drive the ticks; the server deletes or archives after the delivered ack.
+
+**Words to say:** store-and-forward, persistent connection, per-user inbox, push notification, acknowledgement.
+
+## Follow-up questions
+
+**What if the friend has two devices?**
+Deliver to each device's queue and track acks per device.
+
+**How long does the server keep an undelivered message?**
+Apps set a limit; after it, undelivered messages are dropped. The exact limit is product policy.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

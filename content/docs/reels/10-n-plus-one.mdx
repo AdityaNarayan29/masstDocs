@@ -1,0 +1,51 @@
+---
+title: "#10 · A hundred orders, a hundred and one queries: the N+1 problem"
+description: An ORM loop that loads each order's user separately makes one query per row. One join or one batch query fetches the same data in a single round trip. How to spot it, and how to say it in an interview.
+reel: 10
+related:
+  - /sd/system-components/db
+  - /sd/building-blocks/indexing
+  - /sd/fundamentals/latency-throughput
+---
+
+> **Ek line yaad rakho:** agar queries ki ginti data ke saath badhti hai, toh N+1 hai.
+
+## The problem
+A page shows 100 orders with each customer's name. A typical ORM loop runs:
+1. one query for the 100 orders, then
+2. one more query **per order** for its user.
+
+That is 1 + N = 101 round trips, and each one waits on the network. The page gets slower as the list grows.
+
+## The fix
+
+```mermaid
+flowchart LR
+    subgraph Before
+    A["1 query: orders"] --> B["N queries: one user each"]
+    end
+    subgraph After
+    C["1 query: orders JOIN users<br/>or WHERE id IN (…)"]
+    end
+```
+
+- **Join:** `SELECT … FROM orders JOIN users ON …` returns everything at once.
+- **Batch query:** collect the user IDs, then `SELECT … FROM users WHERE id IN (…)`: two queries in total, whatever N is.
+- In ORMs this is **eager loading** (for example `include`, `select_related`, `prefetch_related`, `JOIN FETCH`).
+
+## The interview answer
+- Name it: the **N+1 query problem**, a loop that does one query per item.
+- Fix with a **join** or a **batched IN query** (eager loading); for GraphQL, use a **DataLoader** that batches lookups per request.
+- Detect it by logging the **query count per request**; alert when it grows with the data.
+
+**Words to say:** N+1 query, round trip, eager loading, batch query, DataLoader.
+
+## Follow-up questions
+
+**Is a join always better?**
+Not always. A join can duplicate wide rows; two batched queries can be lighter. Both beat N+1.
+
+**How does a cache change this?**
+A cache can hide N+1 when it's warm, but a cold cache brings the N queries back. Fix the access pattern first.
+
+*Simplified, the classic interview answer. The timings in the reel were an illustration, not a benchmark.*

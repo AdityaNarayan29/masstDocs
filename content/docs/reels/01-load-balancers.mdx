@@ -1,0 +1,47 @@
+---
+title: "#1 · Why one server falls over, and how a load balancer spreads the traffic"
+description: A load balancer sits in front of several servers and decides which one takes each request. Round robin, least connections and health checks, and how to say it in an interview.
+reel: 1
+related:
+  - /sd/building-blocks/load-balancer
+  - /sd/building-blocks/heartbeat
+  - /sd/fundamentals/scalability
+  - /sd/fundamentals/availability
+---
+
+> **Ek line yaad rakho:** ek server pe sab mat daalo, traffic baanto aur mare hue server ko chhodo.
+
+## The problem
+- One server has a fixed amount of CPU, memory and open connections. When more users arrive than it can serve, requests queue up, time out, and the app looks "down".
+- Adding a second server doesn't help by itself: something has to decide which server gets each request, and stop sending requests to a server that has died.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U["Users"] --> LB["Load balancer"]
+    LB --> S1["Server 1"]
+    LB --> S2["Server 2"]
+    LB -.->|"health check failed,<br/>skipped"| S3["Server 3"]
+```
+
+1. **Round robin:** each server takes the next request in turn. Simple, and fair when requests cost about the same. Nginx uses a weighted round robin by default ([nginx docs](https://nginx.org/en/docs/http/ngx_http_upstream_module.html)).
+2. **Least connections:** the next request goes to the server with the fewest active connections. Better when some requests are long (uploads, streams).
+3. **Health checks:** the balancer keeps testing each server. A server that fails is taken out of rotation until it passes again.
+
+## The interview answer
+- Put a **load balancer** in front of **stateless** app servers so any server can take any request.
+- Pick the algorithm from the traffic: **round robin** for uniform requests, **least connections** for uneven ones, **consistent hashing** when the same user should keep hitting the same server (caches, sessions).
+- Use **health checks** so a dead server stops getting traffic, and run **two balancers** so the balancer itself isn't a single point of failure.
+
+**Words to say:** horizontal scaling, stateless servers, round robin, least connections, health check, single point of failure.
+
+## Follow-up questions
+
+**Where do sessions go if any server can take the request?**
+Out of the server: into a shared store such as Redis, or into a signed token the client carries. Then a request can land anywhere.
+
+**L4 or L7 load balancer?**
+L4 routes by IP and port and is very fast. L7 reads the HTTP request, so it can route by path or header, but does more work per request.
+
+*Simplified, the classic interview answer. Nginx default from the official nginx documentation.*

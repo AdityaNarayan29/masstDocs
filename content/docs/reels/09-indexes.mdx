@@ -1,0 +1,46 @@
+---
+title: "#9 · Same query, seconds or milliseconds: the database index"
+description: Without an index the database checks every row. An index is a sorted copy of one column with pointers back to the rows, so a lookup takes a few hops. The cost on every write, and how to say it in an interview.
+reel: 9
+related:
+  - /sd/building-blocks/indexing
+  - /sd/system-components/db
+  - /sd/dsa/patterns/trees/bst
+  - /sd/dsa/patterns/arrays-strings/binary-search
+---
+
+> **Ek line yaad rakho:** jis column se dhoondhte ho, uspe index. Har cheez pe nahi.
+
+## The problem
+`SELECT * FROM users WHERE name = 'Ana'` on a table with no index makes the database read **every row**, one by one, until it finds a match (a *full table scan*). The work grows with the size of the table.
+
+## How an index works
+
+```mermaid
+flowchart LR
+    Q["WHERE name = 'Ana'"] --> R["Root: A–M | N–Z"]
+    R --> B["A–C: Aa… Ana…"]
+    B --> L["Ana → row 48,213"]
+    L --> T["Table row"]
+```
+
+1. An index is a **sorted copy of one column**, with a **pointer back** to each row.
+2. Most databases store it as a **B-tree**: each level narrows the range, so a lookup takes a few hops instead of reading the whole table.
+3. The catch: every **insert, update and delete** must also update every index on that table. More indexes = slower writes and more disk.
+
+## The interview answer
+- Add indexes for the columns in your **WHERE, JOIN and ORDER BY** clauses, the queries you actually run.
+- A **composite index** (a, b) helps queries on a, or a and b, but not on b alone (leftmost prefix).
+- Check with **EXPLAIN** that the query uses the index, and don't index low-cardinality columns that match half the table.
+
+**Words to say:** full table scan, B-tree, composite index, leftmost prefix, write amplification, EXPLAIN.
+
+## Follow-up questions
+
+**Why not index every column?**
+Every index slows down every write and takes space. Index what you search by.
+
+**What is a covering index?**
+An index that contains every column the query needs, so the database answers from the index alone without visiting the table.
+
+*Simplified, the classic interview answer, not any specific database's full behaviour.*

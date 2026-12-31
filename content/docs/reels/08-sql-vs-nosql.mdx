@@ -1,0 +1,44 @@
+---
+title: "#8 · SQL or NoSQL? What actually happens inside"
+description: A SQL database writes into a sorted tree, joins tables and rolls back half-done transactions. Many NoSQL stores append writes and keep related data together. How to choose by workload, and how to say it in an interview.
+reel: 8
+related:
+  - /sd/system-components/db
+  - /sd/building-blocks/indexing
+  - /sd/fundamentals/consistency
+  - /sd/fundamentals/cap-theorem
+---
+
+> **Ek line yaad rakho:** hype se nahi, workload se chuno. Bahut saare writes: NoSQL. Relations aur paisa: SQL.
+
+## The problem
+"Which one is faster?" is the wrong question. The two families store data differently, so each is fast at different things.
+
+## How they differ
+
+```mermaid
+flowchart TB
+    W["New order"] --> SQL["SQL: insert into a sorted B-tree<br/>(page full? split)"]
+    W --> NS["Many NoSQL stores: append in memory,<br/>sort to disk later (LSM tree)"]
+```
+
+1. **Writes:** a typical SQL engine puts the row into a sorted **B-tree**; when a page fills up it splits. Many NoSQL stores (Cassandra, RocksDB-based stores) use an **LSM tree**: append to memory, flush sorted files to disk later. Writes are cheap; reads may check several files.
+2. **Reading related data:** SQL keeps users and orders in separate tables and **joins** them. A document store often **embeds** the user inside the order: one read, but every copy must be updated when the user changes.
+3. **Transactions:** move money from A to B and crash halfway. A SQL database with **ACID** transactions rolls the whole thing back. Without a transaction, half the write can land.
+
+## The interview answer
+- Start from the **access pattern**: write-heavy, simple key lookups, huge scale → a NoSQL store fits. Many relations, ad-hoc queries, money → SQL.
+- Say the **trade-off**: denormalised data is fast to read but costly to keep in sync; joins keep one copy but cost work at read time.
+- Many systems use **both**: SQL for orders and payments, a NoSQL store for feeds, logs or sessions.
+
+**Words to say:** B-tree, LSM tree, join vs denormalisation, ACID transaction, access pattern.
+
+## Follow-up questions
+
+**Can NoSQL databases do transactions?**
+Some can, often within one document or one partition. Multi-key transactions across partitions are where SQL databases are usually stronger.
+
+**How do you scale a SQL database for writes?**
+Read replicas help reads only. For writes, shard by a key (for example user ID), and accept that cross-shard joins get harder.
+
+*Simplified, the classic interview answer, not any specific product's full behaviour.*

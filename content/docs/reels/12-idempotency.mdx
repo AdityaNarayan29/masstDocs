@@ -1,0 +1,50 @@
+---
+title: "#12 · You tapped pay once. Why were you charged twice?"
+description: A lost reply makes the app retry, and the server sees a new payment. An idempotency key makes the retry return the first result instead of charging again. How Stripe documents it, and how to say it in an interview.
+reel: 12
+related:
+  - /sd/design-patterns/idempotency
+  - /sd/design-patterns/retry
+  - /sd/case-studies/stripe
+---
+
+> **Ek line yaad rakho:** retry karne se pehle, request ko idempotent banao.
+
+## The problem
+1. Your app sends the payment; the server charges the card.
+2. The reply is lost on the way back. The app only sees a **timeout**.
+3. The app retries, and the server treats it as a **brand new payment**. Charged twice.
+
+## The fix: an idempotency key
+
+```mermaid
+sequenceDiagram
+    participant App
+    participant Server
+    App->>Server: POST /charge (Idempotency-Key: k1)
+    Server-->>App: (reply lost)
+    App->>Server: retry, same key k1
+    Note over Server: k1 already seen → return the saved result
+    Server-->>App: first result, no new charge
+```
+
+- The client makes **one unique key per payment** and sends it with every attempt.
+- The server stores the key with the **result** of the first request. A repeat with the same key gets the saved result back, without running the charge again.
+- Stripe's API works this way: you send an `Idempotency-Key` header, and Stripe saves the result of the first request for that key ([Stripe docs](https://docs.stripe.com/api/idempotent_requests)).
+
+## The interview answer
+- Retries are needed (networks drop replies), so **writes must be idempotent**.
+- Use a **client-generated idempotency key**, store key → result with a unique constraint, and return the stored result on a repeat.
+- Expire keys after a window, and reject a repeat key that comes with **different** parameters.
+
+**Words to say:** at-least-once delivery, retry, idempotency key, unique constraint, exactly-once effect.
+
+## Follow-up questions
+
+**What if two requests with the same key arrive at the same time?**
+Take a lock or insert the key first with a unique constraint; the second request waits or gets a conflict.
+
+**Which HTTP methods are idempotent already?**
+GET, PUT and DELETE are defined as idempotent; POST is not, which is why payment POSTs need a key.
+
+*Simplified. Stripe behaviour from Stripe's public API docs. Not affiliated with Stripe.*

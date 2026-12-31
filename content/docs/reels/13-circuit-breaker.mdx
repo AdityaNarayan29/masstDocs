@@ -1,0 +1,49 @@
+---
+title: "#13 · One slow service takes the whole app down: the circuit breaker"
+description: When one dependency slows down, every caller waits and threads run out. A circuit breaker trips open after too many failures, fails fast with a fallback, and tests the service again after a pause. How to say it in an interview.
+reel: 13
+related:
+  - /sd/design-patterns/circuit-breaker
+  - /sd/design-patterns/bulkhead
+  - /sd/design-patterns/retry
+  - /sd/fundamentals/availability
+---
+
+> **Ek line yaad rakho:** fail fast. Hamesha ke liye wait mat karo.
+
+## The problem
+Checkout calls payments. Payments slows down, so every checkout request **waits**. Threads and connections fill up, checkout stops answering too, and the failure spreads: a **cascading failure**.
+
+## How a circuit breaker works
+
+```mermaid
+stateDiagram-v2
+    [*] --> Closed
+    Closed --> Open: too many failures
+    Open --> HalfOpen: after a pause
+    HalfOpen --> Closed: test call works
+    HalfOpen --> Open: test call fails
+```
+
+1. **Closed:** calls go through; failures are counted.
+2. **Open:** past the threshold, calls **fail immediately** with a fallback (a cached answer, "try later"). No waiting, so the caller stays up.
+3. **Half-open:** after a pause, one test call goes through. Success closes the circuit; failure opens it again.
+
+Netflix popularised the pattern with its open-source **Hystrix** library ([GitHub](https://github.com/Netflix/Hystrix)), now in maintenance mode; newer libraries such as Resilience4j do the same job.
+
+## The interview answer
+- Wrap every remote call with a **timeout** and a **circuit breaker**; give it a **fallback**.
+- Combine with **bulkheads** (separate pools per dependency) so one slow service can't use up every thread.
+- Track the breaker's state in metrics, so on-call sees which dependency is open.
+
+**Words to say:** cascading failure, timeout, circuit breaker (closed / open / half-open), fallback, bulkhead.
+
+## Follow-up questions
+
+**Circuit breaker or retries?**
+Both. Retries handle short blips; the breaker stops retries from hammering a service that is clearly down.
+
+**What makes a good fallback?**
+Something the user can live with: cached data, a default, or a clear "try again" message instead of a hang.
+
+*Simplified, the classic interview answer. Not affiliated with Netflix.*

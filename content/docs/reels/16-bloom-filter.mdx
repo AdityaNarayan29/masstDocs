@@ -1,0 +1,46 @@
+---
+title: "#16 · How can an app tell a username is taken, out of billions, in milliseconds?"
+description: A Bloom filter is a row of bits. Adding a name switches on a few bits chosen by hashes; checking a name looks at the same bits. Any bit off means definitely free; all on means probably taken, so only then do you ask the database.
+reel: 16
+related:
+  - /sd/building-blocks/bloom-filters
+  - /sd/dsa/patterns/arrays-strings/hashing
+  - /sd/building-blocks/indexing
+---
+
+> **Ek line yaad rakho:** No means no. Yes means maybe.
+
+## The problem
+Every keystroke on a signup form asks "is this username taken?". Asking the database each time, across billions of names, is slow and expensive.
+
+## How a Bloom filter works
+
+```mermaid
+flowchart LR
+    N["Username"] --> H["Hash it k times"]
+    H --> B["Look at k bits"]
+    B --> Q{"Any bit off?"}
+    Q -->|yes| F["Definitely free"]
+    Q -->|no| D["Probably taken: ask the database"]
+```
+
+1. Start with a row of bits, all **zero**.
+2. **Add** a name: hash it a few times and switch those bits **on**.
+3. **Check** a name: hash it the same way. Any bit off → the name was never added → **definitely free**.
+4. All bits on → **probably taken**. Only now do you check the database.
+
+## The interview answer
+- A Bloom filter is a **small, in-memory, probabilistic set**: no false negatives, some false positives.
+- Put it in front of the database to skip most lookups; size the bit array and number of hashes for the false-positive rate you accept.
+
+**Words to say:** probabilistic data structure, false positive, no false negatives, k hash functions, bit array.
+
+## Follow-up questions
+
+**Can you delete a name from a Bloom filter?**
+Not from a plain one (clearing a bit may remove other names). A counting Bloom filter keeps small counters instead of bits.
+
+**What happens as more names are added?**
+More bits turn on and false positives rise; rebuild a bigger filter when it passes your target rate.
+
+*Simplified, the classic interview answer, not any app's confirmed design.*

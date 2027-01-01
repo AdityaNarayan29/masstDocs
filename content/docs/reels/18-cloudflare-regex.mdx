@@ -1,0 +1,46 @@
+---
+title: "#18 · One line of regex took down Cloudflare for 27 minutes"
+description: "On 2 July 2019 a new firewall rule with a backtracking regex reached every Cloudflare server in seconds and pushed CPUs to 100%, so sites answered 502. The fixes: a global kill switch, a regex engine with run-time guarantees, and staged rollouts for rules."
+reel: 18
+related:
+  - /sd/design-patterns/circuit-breaker
+  - /sd/fundamentals/availability
+  - /sd/observability/monitoring
+---
+
+> **Ek line yaad rakho:** Bound your regex. And never ship to everyone at once.
+
+## What happened
+- On 2 July 2019 Cloudflare engineers deployed a new WAF (firewall) rule. WAF rules were pushed globally in seconds, not in stages.
+- The rule held a regular expression that **backtracked** badly on some inputs (a `.*` inside another `.*` pattern), so it tried huge numbers of ways to match.
+- CPU on the cores handling HTTP traffic hit 100% worldwide, and sites behind Cloudflare returned 502 errors for about 27 minutes ([Cloudflare blog, "Details of the Cloudflare outage on July 2, 2019"](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)).
+
+## What fixed it
+
+```mermaid
+flowchart LR
+    R["New rule"] --> C["Canary: a few servers"]
+    C --> M{"CPU and errors OK?"}
+    M -->|yes| W["Roll out to the world"]
+    M -->|no| K["Kill switch: turn the rule off"]
+```
+
+1. **Kill switch first.** Turning the WAF off globally brought traffic back.
+2. **A safer regex engine.** Cloudflare moved to engines with a run-time guarantee (linear in input size), so no input can cause a runaway.
+3. **Staged rollouts.** Rule changes now go to a few servers first, then the world, with automatic checks.
+
+## The interview answer
+- Treat **config like code**: canary it, watch metrics, roll out in stages, and keep a **global kill switch**.
+- Avoid catastrophic backtracking: use linear-time regex engines or set CPU time limits on untrusted patterns.
+
+**Words to say:** catastrophic backtracking, blast radius, canary release, staged rollout, kill switch.
+
+## Follow-up questions
+
+**Why did one rule affect every site?**
+Every server ran the same rule on every request, and it reached all of them in seconds, so the blast radius was global.
+
+**How would you catch this before production?**
+Benchmark new rules against worst-case inputs and fail the deploy if CPU per request jumps.
+
+*Simplified. Facts from Cloudflare's public post-mortem (July 2019). Not affiliated with Cloudflare.*

@@ -1,0 +1,47 @@
+---
+title: "#14 · Why would Amazon rather show a wrong cart than no cart?"
+description: Two copies of your data, and the network between them breaks. The database must either refuse writes (correct but down) or accept them (up but the copies disagree). That choice is the CAP theorem, and Amazon's Dynamo paper picks availability for the shopping cart.
+reel: 14
+related:
+  - /sd/fundamentals/cap-theorem
+  - /sd/fundamentals/eventual-consistency
+  - /sd/fundamentals/replication
+  - /sd/case-studies/amazon
+---
+
+> **Ek line yaad rakho:** Banks pick correct. Shopping carts pick available.
+
+## The problem
+1. Your data lives in two places, kept in sync.
+2. The network between them breaks (a **partition**), and a write arrives.
+3. The database can't confirm with the other copy. It has to choose.
+
+## The two choices
+
+```mermaid
+flowchart TD
+    W["Write arrives during a partition"] --> Q{"What does the database do?"}
+    Q -->|Refuse| CP["CP: data stays correct<br/>but the app is down"]
+    Q -->|Accept| AP["AP: app stays up<br/>but copies disagree"]
+    AP --> M["Link returns: merge the copies"]
+```
+
+- **Consistency first (CP):** refuse the write. Every read stays correct, but users see errors. Good for balances and payments.
+- **Availability first (AP):** accept the write on one side. Users keep working; when the link comes back, the copies are merged.
+- Amazon's Dynamo paper (2007) describes the shopping cart this way: "add to cart" must always work, and conflicting versions are merged later ([Dynamo paper](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)).
+
+## The interview answer
+- Partitions happen, so the real choice is **consistency or availability during a partition**.
+- Pick per feature: money → consistency; carts, likes, feeds → availability with **eventual consistency** and a merge rule.
+
+**Words to say:** network partition, CP vs AP, eventual consistency, conflict resolution, quorum.
+
+## Follow-up questions
+
+**How do you merge two versions of a cart?**
+Keep both versions (for example with vector clocks) and merge them, like taking the union of items, then let the user fix anything odd.
+
+**Is CAP the whole story?**
+No. Even without a partition you trade latency for consistency (the PACELC idea).
+
+*Simplified. Shopping cart behaviour from Amazon's public Dynamo paper (2007). Not affiliated with Amazon.*

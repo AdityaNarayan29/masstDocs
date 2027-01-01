@@ -1,0 +1,53 @@
+---
+title: "#287 · SBI kept moving the restoration time all night. Why? (Dec 31 2026)"
+description: On the night of 28 December 2026, SBI's YONO and UPI showed "Temporarily Unavailable". YONO came back at 11:22 pm, full digital banking at 3:01 am. Why recovery after an outage is done in phases, and what a thundering herd is.
+reel: 287
+related:
+  - /sd/fundamentals/availability
+  - /sd/design-patterns/retry
+  - /sd/building-blocks/rate-limiting
+  - /sd/design-patterns/circuit-breaker
+instagram: https://www.instagram.com/reel/DhnjblqM4G1/
+---
+
+> **Ek line yaad rakho:** Recovery ek switch nahi hota.
+
+## What happened
+- On Monday night, 28 December 2026, a technical issue disrupted SBI's digital services for over four hours. Users saw a "Temporarily Unavailable" error on the UPI and YONO apps ([Elets BFSI, 29 Dec 2026](https://bfsi.eletsonline.com/sbi-yono-upi-outage/)).
+- YONO resumed at 11:22 pm. The restoration target for wider digital banking moved from 12:30 am to 1:15 am, then to 2 am.
+- SBI restored its digital banking services at 3:01 am on Tuesday, 29 December. The bank advised customers to use ATMs and UPI Lite, and attributed the disruption to a technical issue, not a cybersecurity incident.
+- SBI did not publish the cause or how it recovered. The design below is the classic interview answer, not SBI's confirmed process.
+
+## Why recovery comes in phases
+
+```mermaid
+flowchart LR
+    D["Outage fixed"] --> L["Step 1: light reads<br/>login, balance"]
+    L --> C1{"Healthy?"}
+    C1 -->|yes| P["Step 2: payments"]
+    P --> C2{"Healthy?"}
+    C2 -->|yes| A["Step 3: everything"]
+    C1 -->|no| H["Hold and fix"]
+    C2 -->|no| H
+```
+
+1. **Switch services back one at a time.** Cheap reads like login and balance come first, then payments, then the rest.
+2. **Check after each step.** Error rates, latency and queue depth must stay healthy before the next service opens.
+3. **Let traffic in gradually.** During the outage, every app and user kept a retry waiting. If the door opens fully, all of those retries arrive in the same second.
+
+## The interview answer
+- Recover in **phases**: reads before writes, with a health check gate between steps.
+- Protect the system from the **thundering herd**: admission control or rate limits at the edge, and clients that retry with **exponential backoff and jitter**.
+- Keep a way to go back a step if a phase fails, and tell users a realistic time.
+
+**Words to say:** phased recovery, health check gate, thundering herd, admission control, exponential backoff with jitter.
+
+## Follow-up questions
+
+**Why not just bring everything back at once?**
+The held-back retries and the normal load hit together. Caches are cold, so the database takes the full load and can fall over again.
+
+**How do clients help?**
+Retry with exponential backoff plus random jitter, so millions of phones don't retry on the same second.
+
+*Simplified. Timeline from Elets BFSI (29 Dec 2026). SBI did not share the cause or its recovery steps; the design is the classic interview answer. Not affiliated with SBI.*

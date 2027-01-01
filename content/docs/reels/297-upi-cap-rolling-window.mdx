@@ -1,0 +1,47 @@
+---
+title: "#297 · One UPI app, a 30% wall: who measures the share? (Jan 01 2027)"
+description: NPCI's rule limits each third-party UPI app to 30% of total UPI volume, measured over the preceding three months on a rolling basis. The deadline was 31 December 2026 and reports say it may move by a year. How a rolling window count works.
+reel: 297
+related:
+  - /sd/dsa/patterns/arrays-strings/sliding-window
+  - /sd/building-blocks/rate-limiting
+  - /sd/fundamentals/scalability
+---
+
+> **Ek line yaad rakho:** Tees percent ki deewar, teen mahine ki ginti.
+
+## What happened
+- NPCI introduced the cap in November 2020. It limits each third-party application provider to 30% of overall UPI transaction volume, "measured over the preceding three months on a rolling basis" ([Inc42, 1 Dec 2026](https://inc42.com/buzz/npci-likely-to-defer-upi-market-cap-deadline-amid-mdr-uncertainty-report/)).
+- PhonePe and Google Pay handled 77% of UPI transaction volume in October 2026 (Inc42).
+- The deadline was 31 December 2026. Per The Hindu BusinessLine, it is likely to move to 31 December 2027; "No official announcement has been made yet" ([Business Today, 30 Dec 2026](https://www.businesstoday.in/personal-finance/story/npci-likely-to-delay-upi-market-share-cap-to-2027-heres-what-phonepe-and-google-pay-users-should-know-576351-2026-12-30)).
+
+## How a rolling three-month share works
+
+```mermaid
+flowchart LR
+    P["Every UPI payment"] --> S["NPCI switch"]
+    S --> C["Counter per app, per month"]
+    C --> W["Window: last 3 months"]
+    W --> R["App total / all apps total"]
+    R --> X{"Above 30%?"}
+```
+
+1. **Count at the switch.** Every UPI payment passes through NPCI's switch, so a counter per app per month can grow there.
+2. **Use a window, not a day.** The share uses the last three months, so one busy day can't decide it.
+3. **Roll it.** Each month the oldest month drops out and the newest comes in. App total divided by the total of all apps gives the share.
+
+## The interview answer
+- Keep **per-bucket counters** (one per app per month) and compute a **rolling window sum** by adding the newest bucket and dropping the oldest.
+- The window smooths spikes and is cheap: three numbers per app, not every transaction.
+
+**Words to say:** sliding window, time buckets, pre-aggregated counters, rolling sum, smoothing.
+
+## Follow-up questions
+
+**Why buckets instead of storing every transaction?**
+Billions of payments a month; a counter per app per bucket answers the same question with a few numbers.
+
+**What if you need a daily rolling window?**
+Use daily buckets and sum the last ~90; the same add-newest, drop-oldest trick works.
+
+*Simplified. Rule details from Inc42 and Business Today (via The Hindu BusinessLine). The switch counter design is the classic interview answer; NPCI has not published its internal method. Not affiliated with NPCI, PhonePe or Google.*

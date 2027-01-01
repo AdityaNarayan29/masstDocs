@@ -1,0 +1,47 @@
+---
+title: "#15 · Adding servers for reads is easy. Why are writes so hard?"
+description: "Read replicas spread reads across copies, but every write still goes to one primary and is copied everywhere, and replicas can lag. To scale writes you split the data itself across databases: sharding, which Instagram described on its engineering blog."
+reel: 15
+related:
+  - /sd/fundamentals/replication
+  - /sd/building-blocks/sharding
+  - /sd/fundamentals/scalability
+  - /sd/case-studies/instagram
+---
+
+> **Ek line yaad rakho:** Copies for reads. Splits for writes.
+
+## The problem
+1. One database handles every read and every write. Traffic grows and it starts to choke.
+2. **Replicas** fix reads: each holds a copy, so reads spread out.
+3. But every **write** still hits the primary, then gets copied to every replica. More replicas don't help writes.
+4. Replicas can **lag**: read right after you post and your post may not be there yet.
+
+## The fix: split the data
+
+```mermaid
+flowchart LR
+    A["App"] --> R{"Router: which shard?"}
+    R -->|"users 1..N"| S1["Shard 1<br/>(own primary + replicas)"]
+    R -->|"users N+1..2N"| S2["Shard 2"]
+    R -->|"..."| S3["Shard 3"]
+```
+
+- **Sharding** splits the rows across many databases by a key (for example the user ID). Each shard takes only its share of the writes.
+- Instagram described splitting its data into many logical shards on PostgreSQL, mapped to fewer physical servers, with IDs that encode the shard ([Instagram Engineering, "Sharding & IDs at Instagram"](https://instagram-engineering.com/sharding-ids-at-instagram-1cf5a71e5a5c)).
+
+## The interview answer
+- Scale **reads** with replicas and caches; handle **replication lag** (read-your-own-writes from the primary).
+- Scale **writes** with **sharding** on a key that spreads load evenly; use many logical shards so you can move them later.
+
+**Words to say:** primary-replica, replication lag, read-your-writes, shard key, logical vs physical shards.
+
+## Follow-up questions
+
+**How do you pick a shard key?**
+One that spreads writes evenly and keeps a user's data together, like user ID; avoid keys like date that send all new writes to one shard.
+
+**What gets harder after sharding?**
+Queries across shards, joins and transactions. Design the data so most requests touch one shard.
+
+*Simplified. Instagram's approach from its public engineering blog. Not affiliated with Instagram or Meta.*

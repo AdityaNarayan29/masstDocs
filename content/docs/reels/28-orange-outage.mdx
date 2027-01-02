@@ -1,0 +1,50 @@
+---
+title: "#28 · 21 million phones offline for 10 hours (Oct 29 2026)"
+description: On 21 October 2026 Orange's mobile network in France went down nationwide for nearly 10 hours - no calls, no SMS, no mobile data. Orange blamed equipment in its mobile core. Blast radius, staged migrations, and why SMS must not be the only login door.
+reel: 28
+related:
+  - /sd/fundamentals/availability
+  - /sd/design-patterns/bulkhead
+  - /sd/fundamentals/failover
+  - /sd/security/authentication
+---
+
+> **Ek line yaad rakho:** Shrink the blast radius. Migrate in waves. Always build a second door.
+
+## What happened
+- On **21 October 2026** Orange's mobile network in France went down nationwide for nearly **10 hours**. No calls, no SMS, no mobile data. Orange has **21.6 million** mobile customers there (IT-Connect, 22 Oct 2026).
+- Orange's statement: "a failure of equipment in our mobile core network." It was Orange's third nationwide outage of 2026.
+- People whose bank sends login codes by SMS could not get in.
+- Some reports said Orange was moving users to a new 5G standalone core that morning. That is **not confirmed**.
+
+## Why one core takes everyone down
+
+```mermaid
+flowchart LR
+    P["Phones"] --> T["Towers"]
+    T --> C["Mobile core"]
+    C --> S["Calls, SMS, data"]
+    C -->|fails| X["Every phone fails together"]
+    X --> B["SMS login codes stop"]
+```
+
+1. **The core is the brain.** Towers were fine, but every call and text goes through the core. Core fails, everyone fails: that is **blast radius**.
+2. **Big switches hide outages.** Networks migrate in small waves, keep the old path warm, and roll back fast.
+3. **Build a second door.** Never make SMS the only way in. Add an authenticator app, passkeys or backup codes.
+
+## The interview answer
+- Shrink **blast radius**: split shared systems into cells or regions so one failure hits a slice, not everyone.
+- Run big migrations as **staged rollouts** with the old path still live and a fast rollback.
+- For login, design **multiple factors and recovery paths**; SMS alone depends on a network you don't control.
+
+**Words to say:** blast radius, single point of failure, cell-based architecture, staged migration, rollback, 2FA fallback, passkeys.
+
+## Follow-up questions
+
+**Why keep the old path warm during a migration?**
+If the new core misbehaves, users go straight back to the old one in minutes instead of waiting for a fix.
+
+**What should an app do when SMS codes can't arrive?**
+Offer another factor the user set up earlier: an authenticator app, a passkey or a backup code.
+
+*Simplified. Facts from IT-Connect (22 Oct 2026). Network diagrams are simplified illustrations; the migration cause is unconfirmed. Not affiliated with Orange.*

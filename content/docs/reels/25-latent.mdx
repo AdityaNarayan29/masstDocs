@@ -1,0 +1,49 @@
+---
+title: "#25 · Why India's Got Latent didn't buffer (Oct 28 2026)"
+description: India's Got Latent season 2 dropped on YouTube and Netflix at the same time and got 5 million+ views within hours. How chunked video, adaptive bitrate, CDNs and Netflix Open Connect keep a premiere from buffering.
+reel: 25
+related:
+  - /sd/building-blocks/cdn
+  - /sd/case-studies/netflix
+  - /sd/case-studies/youtube
+---
+
+> **Ek line yaad rakho:** Cut it small. Copy it close. Let the phone choose.
+
+## What happened
+- India's Got Latent season 2 premiered on YouTube and Netflix on **20 June 2026** (Wikipedia).
+- It got **5 million+ views** within hours (NewsBytes, citing Mint).
+- If everyone streamed from one server, it would melt in seconds. It didn't buffer for most people. Here is the classic reason why.
+
+## How a premiere stays smooth
+
+```mermaid
+flowchart LR
+    V["Episode"] --> C["Cut into small chunks"]
+    C --> Q["Encoded at several qualities"]
+    Q --> E["Copies on servers near you"]
+    E --> P["Phone picks each next chunk's quality"]
+    P --> W["Smooth playback"]
+```
+
+1. **Cut it small.** The video is cut into chunks of a few seconds each, encoded at several qualities: 1080p, 720p, 480p, 240p.
+2. **Let the phone choose.** Your phone picks each next chunk's quality from your connection. Slow network? It drops to 480p instead of stopping. This is **adaptive bitrate**.
+3. **Copy it close.** Copies of each chunk live on servers in or near your city (a **CDN**), not on one far-away origin.
+4. **Go inside the provider.** Netflix's [Open Connect](https://openconnect.netflix.com/) puts its own servers inside 1,000+ internet providers, for free, and fills them overnight with what the region is about to watch.
+
+## The interview answer
+- Serve video as **segments** at multiple bitrates, with a manifest the player reads (HLS or DASH style).
+- The client runs **adaptive bitrate**: it measures throughput and buffer, then picks the next segment's quality.
+- Push popular content to **edge caches** ahead of demand, so the origin barely sees the premiere.
+
+**Words to say:** chunked streaming, adaptive bitrate, CDN, edge cache, pre-positioning, Open Connect, origin offload.
+
+## Follow-up questions
+
+**Why small chunks instead of one big file?**
+The player can switch quality at every chunk boundary, and each chunk is easy to cache and retry on its own.
+
+**Why fill caches overnight?**
+Network links are quiet overnight. Pre-loading the expected hits means the premiere rush is served locally, not across the internet.
+
+*Simplified. Facts from Wikipedia, NewsBytes citing Mint, and openconnect.netflix.com. Streaming internals are the classic interview answer, shown as an illustration. Not affiliated with India's Got Latent, YouTube or Netflix.*

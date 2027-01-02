@@ -1,0 +1,49 @@
+---
+title: "#307 · ₹40 paid, no SMS: who decides which payment gets an alert? (Jan 01 2027)"
+description: From 1 January 2027, banks may skip SMS alerts for electronic transactions of ₹500 or less, while email alerts continue. How an alert rule engine routes each debit to the right channels.
+reel: 307
+related:
+  - /sd/case-studies/notification-system
+  - /sd/building-blocks/pub-sub
+  - /sd/building-blocks/message-queues
+---
+
+> **Ek line yaad rakho:** Chaalis rupaye, SMS nahi, par email mein poora hisaab.
+
+## What happened
+- The change comes through the Reserve Bank of India (Commercial Banks – Responsible Business Conduct) Third Amendment Directions, 2026. Banks can decide whether to send SMS alerts for electronic banking transactions of ₹500 or less, and email notifications continue ([Outlook Money, updated 28 Dec 2026](https://www.outlookmoney.com/banking/new-upi-rules-from-january-1-2027-no-sms-alerts-for-transactions-up-to-rs-500-check-what-changes-for-customers)).
+- HDFC Bank said it will stop SMS alerts for UPI transactions of ₹500 and under from 1 January 2027. ICICI Bank stops from 7 January 2027 (Outlook Money).
+- Banks must keep sending email alerts for all electronic transactions, whatever the amount, if the account holder has a registered email ID ([Trak.in, 29 Dec 2026](https://trak.in/stories/new-rbi-upi-sms-alert-rules-january-2027/)).
+- Above ₹500, an instant SMS is still required.
+
+## How an alert rule engine routes a payment
+
+```mermaid
+flowchart LR
+    P["Payment debited"] --> E["Alert event: account, amount"]
+    E --> R{"Rule engine: amount above 500?"}
+    R -->|"yes"| S["SMS"]
+    R -->|"any amount"| M["Email, if registered"]
+    R -->|"any amount"| A["App notification"]
+```
+
+1. **One event per payment.** After every debit, the core system writes one alert event with the account and the amount.
+2. **Rules pick the channels.** A rule engine reads the amount and the customer's settings. Above ₹500 the SMS is mandatory. At ₹500 or less it is the bank's choice.
+3. **Email always goes out.** So even a small payment leaves a record with the customer.
+
+## The interview answer
+- Separate **what happened** (the event) from **who gets told and how** (the rules). The payment system publishes one event, and the notification service decides the channels.
+- Keep rules as **data, not code**, so a regulator's new threshold is a config change, not a deploy.
+- Each channel has its own **queue and workers**, so a slow SMS gateway never delays email or the app.
+
+**Words to say:** event-driven notifications, rule engine, channel routing, per-channel queues, config-driven thresholds.
+
+## Follow-up questions
+
+**What if the SMS gateway is down?**
+The SMS queue keeps the messages and retries with backoff. Email and app alerts aren't affected, because each channel has its own workers.
+
+**How do you avoid sending the same alert twice?**
+Give each alert event an ID and keep a short record of sent IDs per channel, so a retried event is skipped.
+
+*Simplified. Rule details from Outlook Money and Trak.in; each bank's own notice has its exact rule. The rule engine is the classic interview answer, not any bank's confirmed design. Not affiliated with RBI, HDFC Bank or ICICI Bank.*

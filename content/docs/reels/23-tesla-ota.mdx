@@ -1,0 +1,48 @@
+---
+title: "#23 · Tesla fixed 2 million cars without a garage (Oct 27 2026)"
+description: In December 2023 Tesla recalled about 2 million cars and fixed them with an over-the-air software update. Why a bad update to every car at once would be a disaster, and how staged rollouts and A/B partitions prevent it.
+reel: 23
+related:
+  - /sd/fundamentals/availability
+  - /sd/observability/monitoring
+  - /sd/fundamentals/failover
+---
+
+> **Ek line yaad rakho:** Small wave. Watch. Then widen.
+
+## What happened
+- Tesla revealed its new Roadster: 0 to 60 in about **1 second**, with **10** cold-gas thrusters (TechCrunch, 15 Oct 2026).
+- In **December 2023** Tesla recalled about **2 million** cars. Not one went to a garage. The fix was a software update sent over the air (NHTSA recall, December 2023).
+- Tesla stages updates by car, region and hardware (Not a Tesla App).
+
+## How a safe over-the-air rollout works
+
+```mermaid
+flowchart LR
+    U["New update"] --> S["Small wave of cars"]
+    S --> W{"Crashes and reboots normal?"}
+    W -->|yes| X["Widen the wave"]
+    W -->|no| R["Stop and roll back"]
+    X --> W
+```
+
+1. **Small wave first.** A small group gets the update, picked by car, region and hardware.
+2. **Watch.** Track crashes and reboots. Healthy? Widen the wave. Broken? Stop and roll back.
+3. **Keep the old version.** An A/B layout keeps the previous version on a second partition, so a failed install boots straight back.
+
+## The interview answer
+- Never ship to the whole fleet at once: use a **staged rollout** (canary, then widening waves).
+- Gate each wave on **health metrics** and make halting automatic.
+- Use **A/B partitions** so the device can always fall back to the last good version.
+
+**Words to say:** over-the-air update, staged rollout, canary, health gates, automatic rollback, A/B partitions, blast radius.
+
+## Follow-up questions
+
+**Why pick the first wave by car, region and hardware?**
+Bugs often hit only one hardware version or one market. A mixed first wave surfaces them while few cars are affected.
+
+**What if the update breaks the network code itself?**
+Then the car can't download a fix. The A/B partition lets it boot the old, working version without any network.
+
+*Simplified. Facts from TechCrunch, the NHTSA recall and Not a Tesla App. The rollout flow and A/B details are the classic interview answer; Tesla has not published its full internal method. Not affiliated with Tesla.*

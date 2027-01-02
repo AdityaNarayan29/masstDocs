@@ -1,0 +1,48 @@
+---
+title: "#19 · How 32 engineers ran WhatsApp for 450 million people (Oct 25 2026)"
+description: In 2014 WhatsApp served 450 million people and 50 billion messages a day with 32 engineers. The answer was Erlang, one tiny isolated process per phone, supervisors that restart crashes, and fewer, bigger, well-tuned servers.
+reel: 19
+related:
+  - /sd/case-studies/whatsapp
+  - /sd/design-patterns/bulkhead
+  - /sd/fundamentals/scalability
+---
+
+> **Ek line yaad rakho:** Pick tools built for the job. Then keep the system small enough to understand.
+
+## What happened
+- In 2014 WhatsApp served **450 million people** with **32 engineers**, and handled **50 billion messages a day** (InformationWeek and High Scalability, 2014).
+- The backend was built on **Erlang**, a language made for telephone switches.
+- The servers were tuned hard. In 2012 WhatsApp wrote that one FreeBSD machine held **2,277,845 connections** (WhatsApp blog, 2012).
+
+## How a small team ran it
+
+```mermaid
+flowchart LR
+    P["Phone connects"] --> E["Own tiny Erlang process"]
+    E --> C{"Process crashes?"}
+    C -->|no| M["Messages flow"]
+    C -->|yes| S["Supervisor restarts it"]
+    S --> M
+```
+
+1. **One process per phone.** Every connected phone gets its own tiny process. It is cheap and isolated.
+2. **Let it crash.** If one process crashes, a supervisor restarts it. Nothing else notices.
+3. **Fewer, bigger servers.** Tuned machines that each hold millions of connections mean fewer things to break and fewer people to run them.
+
+## The interview answer
+- Pick a runtime built for **many lightweight, isolated connections**. Erlang processes and supervision trees give fault isolation by default.
+- Contain failure per connection (**bulkhead** thinking), restart fast, and keep the system simple enough that a small team understands all of it.
+- Scale up each box before scaling out blindly: fewer moving parts is an operational win.
+
+**Words to say:** lightweight processes, fault isolation, supervision tree, let it crash, vertical scaling, operational simplicity.
+
+## Follow-up questions
+
+**Why does one process per connection not kill the server?**
+Erlang processes are not OS threads. They are tiny and cheap, so one machine can hold a very large number of them.
+
+**What is the risk of fewer, bigger servers?**
+Each server carries more users, so losing one hurts more. You still need replicas and fast restarts to keep that blast radius small.
+
+*Simplified. Facts from the WhatsApp blog (2012), InformationWeek and High Scalability (2014). Not affiliated with WhatsApp or Meta.*

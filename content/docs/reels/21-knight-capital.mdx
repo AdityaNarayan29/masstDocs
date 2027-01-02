@@ -1,0 +1,52 @@
+---
+title: "#21 · One server lost $460 million in 45 minutes (Oct 26 2026)"
+description: On 1 August 2012 Knight Capital pushed new trading code to eight servers and missed one. Old code woke up, fired millions of orders, and in 45 minutes the firm lost over $460 million. Dead code, manual deploys and a rollback that made it worse.
+reel: 21
+related:
+  - /sd/fundamentals/availability
+  - /sd/observability/monitoring
+  - /sd/design-patterns/circuit-breaker
+---
+
+> **Ek line yaad rakho:** Delete dead code. Automate your deploys. Check every server.
+
+## What happened
+- On 1 August 2012 Knight Capital pushed new trading code to **8 servers** before the market opened at 9:30. A technician missed one.
+- Server 8 still had old code, unused since **2003**. The new code reused that old code's on-switch (a flag).
+- At 9:30 the switch flipped. Server 8 fired millions of orders it was never meant to send.
+- Engineers rolled back the new code. That left all 8 servers running the old logic, and the problem spread.
+- **45 minutes** later it stopped: over **4 million trades**, over **397 million shares**, and over **$460 million** lost (SEC order on Knight Capital, 2013).
+
+## What went wrong
+
+```mermaid
+flowchart LR
+    D["Manual deploy to 8 servers"] --> M["Server 8 missed"]
+    M --> F["Reused flag turns on old code"]
+    F --> O["Millions of unwanted orders"]
+    O --> R["Rollback of new code"]
+    R --> A["All 8 servers run old logic"]
+```
+
+1. **Dead code stayed alive.** Code unused for years was still deployed and reachable.
+2. **A flag was reused.** The same switch meant one thing to new code and another to old code.
+3. **Deploys were manual and unchecked.** Nothing verified that every server had the same version.
+4. **No fast stop.** There was no kill switch to halt order sending while people worked out the cause.
+
+## The interview answer
+- **Automate deploys** and verify the version on every host before enabling a feature.
+- **Delete dead code** and never reuse a feature flag for a new meaning.
+- Keep a **kill switch** and automated alerts on abnormal behaviour, such as order volume far above normal.
+- A rollback is a change too: know what state it leaves you in.
+
+**Words to say:** deployment drift, feature flags, dead code, kill switch, automated verification, rollback safety.
+
+## Follow-up questions
+
+**Why did rolling back make it worse?**
+Removing the new code from the servers that had it left the reused flag on, so they ran the old logic as well.
+
+**How would you catch a missed server?**
+Have the deploy tool compare versions on all hosts and refuse to flip the flag until every host matches.
+
+*Simplified. Facts from the SEC order on Knight Capital (2013). Not affiliated with Knight Capital or the SEC.*

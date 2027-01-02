@@ -1,0 +1,50 @@
+---
+title: "#26 · Spotify's QR ban and the video-call hole (Oct 28 2026)"
+description: Spotify family-plan members must scan a rotating QR code on the owner's phone, in person, or face a 12-month ban. How time-based codes work, why a live video call beats them, and why strong systems add signals.
+reel: 26
+related:
+  - /sd/security/authentication
+  - /sd/security/authorization
+  - /sd/security/api-security
+---
+
+> **Ek line yaad rakho:** A code proves time. Signals prove place. Strong systems check both.
+
+## What happened
+- Spotify family-plan members get **7 days** to scan a code on the plan owner's phone, in person. Skipping it can mean a **12-month** ban (Spotify support, via TechSpot, 21 Oct 2026).
+- The code changes every few seconds, so a screenshot is useless.
+- People found a hole: a live video call. Scan the code on the call before it rotates.
+
+## How rotating codes usually work
+
+```mermaid
+flowchart LR
+    S["Shared secret"] --> M["Mix with current time window"]
+    T["Current time"] --> M
+    M --> C["Code on owner's phone"]
+    C --> V{"Server: same secret, same window, same code?"}
+    V -->|yes| I["You're in"]
+    V -->|no| N["Rejected"]
+```
+
+1. **Mix a secret with the time.** Every few seconds, a new code (TOTP-style).
+2. **The server does the same math.** Same secret, same window, same code. Match? You're in.
+3. **The hole.** A video call relays the code live. That is a **relay attack**: the code proves the timing, not the place.
+4. **Add signals.** Netflix checks IP addresses, device IDs and account activity (Netflix help, 2023).
+
+## The interview answer
+- A **time-based one-time code** proves freshness: whoever shows it saw it within the current window.
+- It does not prove **location**. Relays defeat it.
+- Combine the code with **contextual signals** (network, device, activity) and score them together.
+
+**Words to say:** TOTP, time window, shared secret, relay attack, contextual signals, device fingerprinting, risk scoring.
+
+## Follow-up questions
+
+**Why not just make the code rotate faster?**
+A live relay is instant. A faster rotation only adds friction for honest users.
+
+**What are the downsides of IP and device signals?**
+They can be wrong: travel, mobile networks and shared Wi-Fi change IPs. Treat them as a score, not a hard yes or no.
+
+*Simplified. Facts from Spotify support via TechSpot and Netflix help. Code internals are the classic interview answer, not Spotify's actual system. Not affiliated with Spotify or Netflix.*

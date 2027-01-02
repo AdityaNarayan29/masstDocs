@@ -1,0 +1,53 @@
+---
+title: "#24 · One power cut took down Google Cloud London (Oct 27 2026)"
+description: On 20 October 2026 a London data centre lost power, the backup generators never started, and zone europe-west2-b went dark. Failover pushed everything onto two busy zones at once. Why failover needs headroom.
+reel: 24
+related:
+  - /sd/fundamentals/failover
+  - /sd/fundamentals/capacity-planning
+  - /sd/fundamentals/availability
+  - /sd/building-blocks/load-balancer
+---
+
+> **Ek line yaad rakho:** Failover only works if the other side has room. Keep headroom. Test your backups. Recover in stages.
+
+## What happened
+- On **20 October 2026** the power went out at a Google Cloud data centre in London. The backup generators never started, because both controllers that start them failed.
+- The batteries lasted **7 minutes** (05:53 to 06:00 UTC). Then zone **europe-west2-b** went dark: servers, storage, network.
+- London has **three zones**. Failover moved everything to the other two at once. They were already busy, so queues piled up, failovers were delayed, and 500 and 503 errors spread across the region.
+- The incident lasted **6h10m**. Revolut and remote court hearings in England and Wales were hit (Google Cloud preliminary incident report, 22 Oct 2026; IncidentHub; The Guardian).
+
+## Why failover made it worse
+
+```mermaid
+flowchart LR
+    P["Power cut"] --> G["Generators fail to start"]
+    G --> B["Batteries run out"]
+    B --> Z["Zone b goes dark"]
+    Z --> F["All traffic moves to the other two zones"]
+    F --> Q{"Enough headroom?"}
+    Q -->|no| E["Queues, 500s and 503s"]
+    Q -->|yes| OK["Users barely notice"]
+```
+
+1. **Backups that aren't tested fail.** Both generator controllers failed on the day they were needed.
+2. **Failover is a thundering herd.** Every workload moved at the same moment to zones that were already busy.
+3. **Recovery needs pacing.** Moving and restarting in stages keeps the surviving zones from tipping over.
+
+## The interview answer
+- For N zones, size each one so the rest can absorb a lost zone: **N+1 headroom**.
+- **Test backups for real**, generators included, with regular failure drills.
+- Fail over and recover **in stages**, with rate limits and priorities, not all at once.
+- Spread critical apps across zones, and across regions where the business needs it.
+
+**Words to say:** availability zones, failover capacity, N+1, headroom, thundering herd, staged recovery, disaster drills.
+
+## Follow-up questions
+
+**Why not keep every zone nearly full to save money?**
+Then there is no room when one zone dies. The spare capacity is the price of surviving a zone loss.
+
+**How would you stop failover from overloading the other zones?**
+Shift traffic gradually, shed or queue low-priority work, and bring critical services over first.
+
+*Simplified. Facts from the Google Cloud preliminary incident report (22 Oct 2026), IncidentHub and The Guardian. Not affiliated with Google, Revolut or the courts of England and Wales.*

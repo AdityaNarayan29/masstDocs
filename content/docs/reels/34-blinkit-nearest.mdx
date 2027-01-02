@@ -1,0 +1,50 @@
+---
+title: "#34 · Blinkit finds the nearest store and rider in under a second (Nov 02 2026)"
+description: Tap order on Blinkit and the app knows the nearest store and rider in under a second. Checking the distance to every rider doesn't scale. The classic interview answer is a geospatial index - split the city into cells and search only nearby ones.
+reel: 34
+related:
+  - /sd/case-studies/uber
+  - /sd/lld/case-studies/food-delivery
+  - /sd/building-blocks/indexing
+---
+
+> **Ek line yaad rakho:** Poore shehar ko chhote chhote cells mein baant do, aur har rider ko uske cell ke saath save karo.
+
+## The problem
+- At 11 pm you order chips on Blinkit and delivery arrives in **10 minutes**.
+- The moment you tap order, the app knows in **under a second** which store and which rider are closest to you.
+- Interview question: among thousands of stores and lakhs of riders, how do you find the nearest one in a moment?
+- The usual first answer: compute the distance to every rider and pick the smallest. It sounds right. But a city has thousands of riders and thousands of orders every second, so that means crores of distance calculations per second, and the app stalls.
+
+## How a geospatial index answers it
+
+```mermaid
+flowchart LR
+    O["New order with location"] --> C["Find the user's cell"]
+    C --> N["Look in that cell and neighbour cells"]
+    N --> R["Only a few riders to check"]
+    R --> P["Pick the nearest"]
+    L["Rider location updates"] --> I["Cell index"]
+    I --> N
+```
+
+1. **Split the city into cells.** Small cells, such as geohash or hexagon cells, and store each rider with their cell.
+2. **Search nearby cells only.** When an order comes in, check only the user's cell and the cells around it. Instead of lakhs of riders, only ten or twenty get checked.
+3. **Keep locations fresh.** Riders keep moving, so their location updates every few seconds and their cell stays correct.
+
+## The interview answer
+- Use a **geospatial index** (geohash, hexagon cells or a quadtree) to map locations to cells.
+- Answer "nearest" with a **nearest neighbour search** over the user's cell and its neighbours, not a full scan.
+- Stream **location updates** from riders and move them between cells as they travel.
+
+**Words to say:** geohash, geospatial index, nearest neighbour search, location updates.
+
+## Follow-up questions
+
+**What if there is no rider in your cell?**
+Widen the search ring by ring to the next neighbour cells until you find riders, with a maximum radius after which you say no rider is available.
+
+**Why not update a rider's location on every GPS ping?**
+That floods the index with writes. Updating every few seconds keeps the cell correct while keeping write load manageable.
+
+*Simplified. Illustration of the classic interview answer, not Blinkit's actual system. City and numbers illustrative. Not affiliated with Blinkit.*

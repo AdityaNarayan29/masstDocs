@@ -1,0 +1,50 @@
+---
+title: "#22 · How do you not sell one iPhone twice? (Oct 26 2026)"
+description: Preorders open and everyone taps Buy in the same second. With one phone left, two servers can both say yes. Three fixes for the race condition - an atomic check-and-take, a short hold, and a waiting room.
+reel: 22
+related:
+  - /sd/case-studies/ticket-booking
+  - /sd/lld/case-studies/inventory-management
+  - /sd/building-blocks/distributed-locking
+  - /sd/building-blocks/rate-limiting
+---
+
+> **Ek line yaad rakho:** Take it in one step. Hold, don't sell. Queue the crowd.
+
+## The problem
+- Apple's first foldable iPhone costs **$1,999** (Apple). Preorders open, and everyone taps Buy in the same second.
+- Say there is **one phone left**. Two people tap Buy. Both servers read the stock: 1. Both say yes.
+- You just sold one phone twice. That is a **race condition**: two reads happen before either write.
+
+## The three fixes
+
+```mermaid
+flowchart LR
+    U["Buyers"] --> W["Waiting room"]
+    W --> H["Add to bag: hold for 10 minutes"]
+    H --> A{"Atomic take: stock above zero?"}
+    A -->|yes| S["Sold"]
+    A -->|no| X["Sold out"]
+    H -->|"not paid in time"| B["Back on the shelf"]
+```
+
+1. **Check and take in one step.** `UPDATE ... SET qty = qty - 1 WHERE qty > 0`. The database lets only one request win.
+2. **Hold, don't sell.** Add to bag holds the phone for **10 minutes**. No payment? It goes back on the shelf.
+3. **A waiting room.** Let people in a few thousand at a time, so the database never melts.
+
+## The interview answer
+- Make the stock decrement **atomic**: a conditional update, not read-then-write.
+- Separate **reservation** from **purchase** with a hold that expires.
+- Put a **queue or waiting room** in front of the hot path to control load.
+
+**Words to say:** race condition, atomic update, conditional write, reservation with TTL, virtual waiting room, overselling.
+
+## Follow-up questions
+
+**Why not just lock the row while the user pays?**
+Payment can take minutes. A long lock blocks everyone else. A short atomic update plus a timed hold does the same job without blocking.
+
+**What if the hold expires while the user is paying?**
+Check the hold at payment time. If it expired and the stock is gone, refuse the payment or refund it, and tell the user clearly.
+
+*Simplified. Illustration of a typical checkout, the classic interview answer, not Apple's actual system. Price from Apple. Not affiliated with Apple.*

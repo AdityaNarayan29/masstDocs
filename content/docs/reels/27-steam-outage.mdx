@@ -1,0 +1,50 @@
+---
+title: "#27 · Why Steam got stuck on Loading user data (Oct 29 2026)"
+description: On 26 October 2026 Steam players got stuck on "Loading user data" while the store and community worked. Valve had not shared a cause. The classic pattern behind screens like this - one blocking dependency, retry storms - and the fixes.
+reel: 27
+related:
+  - /sd/design-patterns/retry
+  - /sd/design-patterns/circuit-breaker
+  - /sd/building-blocks/cache-strategies
+---
+
+> **Ek line yaad rakho:** Cache what users own. Back off when it breaks. Never block everything on one call.
+
+## What happened
+- On **26 October 2026** Steam players opened the app and got stuck on "Loading user data" (VICE, 26 Oct 2026).
+- The Store worked. Community worked. But the Library, the games people paid for, would not load.
+- Downdetector peaked at **1,134** reports, **74%** about login.
+- Valve had not shared a cause at the time of the reel. What follows is the classic pattern, not Valve's confirmed cause.
+
+## The classic pattern
+
+```mermaid
+flowchart LR
+    A["App opens"] --> P["Profile service"]
+    P -->|slow| L["Library waits"]
+    L --> R["Users restart, clients retry"]
+    R --> P
+    A -.-> C["Cached library, offline play"]
+```
+
+1. **One service everything waits on.** No profile means no library, so the whole screen waits.
+2. **A retry storm.** Everyone restarts. Thousands of retries hit the same struggling service at once.
+3. **Degrade gracefully.** Show the cached library and let people play offline.
+4. **Back off with jitter.** Wait a bit, then longer, at random times, so the service can breathe.
+
+## The interview answer
+- Avoid a single **blocking dependency** on the critical screen. Load what you can, and fill the rest later.
+- Cache what the user owns on the device for **graceful degradation**.
+- Use **exponential backoff with jitter**, retry budgets and a **circuit breaker** so clients don't hammer a sick service.
+
+**Words to say:** critical path, blocking dependency, retry storm, exponential backoff, jitter, circuit breaker, graceful degradation.
+
+## Follow-up questions
+
+**Why does jitter matter if clients already back off?**
+Without jitter, clients that failed together retry together. Random delays spread them out so the service sees a steady trickle, not waves.
+
+**Is showing a cached library safe?**
+For display and offline play, yes. Actions that need fresh state, like purchases, still wait for the live service.
+
+*Simplified. Facts from VICE and Downdetector. The dependency and retry-storm pattern is the classic interview answer, not Valve's confirmed cause. Not affiliated with Valve or Steam.*

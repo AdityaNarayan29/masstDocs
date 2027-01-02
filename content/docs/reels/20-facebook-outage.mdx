@@ -1,0 +1,52 @@
+---
+title: "#20 · The day Facebook vanished from the internet (Oct 25 2026)"
+description: On 4 October 2021 a routine capacity command cut Facebook's backbone, its DNS servers withdrew their BGP routes, and Facebook, Instagram and WhatsApp disappeared for almost six hours. Why undo was hard, and what out-of-band access means.
+reel: 20
+related:
+  - /sd/building-blocks/dns
+  - /sd/fundamentals/availability
+  - /sd/fundamentals/failover
+  - /sd/design-patterns/retry
+---
+
+> **Ek line yaad rakho:** Keep a way in that doesn't need your own network. And practice the big failures.
+
+## What happened
+- On 4 October 2021 Facebook, Instagram and WhatsApp vanished from the internet for **almost six hours** (Engineering at Meta).
+- A routine command meant to check backbone capacity cut every link in the backbone. A bug in the audit tool did not stop it.
+- Facebook's DNS servers could no longer reach the data centers, so, by design, they **withdrew their BGP routes**. To the rest of the internet, facebook.com no longer existed.
+- Phones kept retrying. DNS resolvers saw about **30 times** their normal traffic (Cloudflare blog, October 2021).
+- Remote access ran on the same broken network, so engineers went to the data centers in person. They brought things back slowly, because switching everything on at once could overload the power.
+
+## Why one command hid everything
+
+```mermaid
+flowchart LR
+    C["Capacity check command"] --> B["Backbone links cut"]
+    B --> D["DNS servers lose data centers"]
+    D --> W["BGP routes withdrawn"]
+    W --> G["facebook.com unreachable"]
+    G --> R["Clients retry, resolvers flooded"]
+```
+
+1. **The safety check failed.** The audit tool had a bug, so the bad command went through.
+2. **A healthy design did the wrong thing.** DNS servers stop announcing themselves when they can't reach the data centers. That is normally correct, but here every one of them did it.
+3. **The fix tools were behind the failure.** Management access depended on the same network, so recovery needed people on site.
+
+## The interview answer
+- Keep **out-of-band access**: a management path that does not depend on your production network, DNS or auth.
+- Validate risky network changes with checks that are themselves tested, and limit how much one command can touch.
+- Plan recovery as a **staged restore**, not a big switch-on, and rehearse large failures.
+- Make clients retry with **backoff and jitter** so they don't flood resolvers.
+
+**Words to say:** BGP withdrawal, DNS, out-of-band management, blast radius, staged recovery, disaster drills.
+
+## Follow-up questions
+
+**Why didn't they just undo the command?**
+The tools to undo it ran on the same broken network. Engineers had to reach the data centers physically first.
+
+**Why bring services back slowly?**
+Turning everything on at once could overload the power and the systems. A staged restore avoids a second failure.
+
+*Simplified. Facts from Engineering at Meta and the Cloudflare blog (October 2021). Not affiliated with Meta, Facebook, Instagram, WhatsApp or Cloudflare.*
